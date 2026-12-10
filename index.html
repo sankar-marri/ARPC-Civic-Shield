@@ -220,17 +220,17 @@
           <!-- Search & Filters -->
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row gap-3">
             <div class="flex-1 relative">
-              <input type="text" id="tracker-search" oninput="renderPublicTracker()" placeholder="Search by Case ID, Village, Mandal, or Keyword..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-forest-700 focus:border-forest-700 text-sm outline-none" />
+              <input type="text" id="tracker-search" oninput="renderPublicTracker(); translatePage()" placeholder="Search by Case ID, Village, Mandal, or Keyword..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-forest-700 focus:border-forest-700 text-sm outline-none" />
               <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
             </div>
-            <select id="tracker-status-filter" onchange="renderPublicTracker()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-forest-700 outline-none">
+            <select id="tracker-status-filter" onchange="renderPublicTracker(); translatePage()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-forest-700 outline-none">
               <option value="ALL">All Statuses</option>
               <option value="Reported">Reported</option>
               <option value="Submitted to ITDA/Collector">Submitted to ITDA/Collector</option>
               <option value="Legal Notice Issued">Legal Notice Issued</option>
               <option value="Action Taken">Action Taken</option>
             </select>
-            <select id="tracker-category-filter" onchange="renderPublicTracker()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-forest-700 outline-none">
+            <select id="tracker-category-filter" onchange="renderPublicTracker(); translatePage()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-forest-700 outline-none">
               <option value="ALL">All Categories</option>
               <option value="Illegal Construction">Illegal Construction</option>
               <option value="Land Encroachment">Land Encroachment</option>
@@ -733,6 +733,140 @@
   <!-- ======================================================== -->
   <script>
     // --- BILINGUAL DICTIONARY (ENGLISH / TELUGU) ---
+    const TELUGU_TEXT = {
+      "ARPC Civic Shield": "ARPC పౌర రక్షణ", "Adivasi Rights Protection Committee": "ఆదివాసీ హక్కుల పరిరక్షణ కమిటీ",
+      "Adivasi Rights Protection Committee • Paderu": "ఆదివాసీ హక్కుల పరిరక్షణ కమిటీ • పాడేరు",
+      "Reg. No. 234 of 2025 • Alluri Sitharama Raju District (Paderu Division)": "రిజి. నం. 234 / 2025 • అల్లూరి సీతారామరాజు జిల్లా (పాడేరు డివిజన్)",
+      "Official Civic Transparency & Tribal Rights Portal of the Adivasi Rights Protection Committee (ARPC). Report illegal constructions, land encroachments, expired goods, and official negligence with live GPS proof.": "ఆదివాసీ హక్కుల పరిరక్షణ సమితి (ARPC) పౌర పారదర్శకత మరియు గిరిజన హక్కుల పోర్టల్. అక్రమ నిర్మాణాలు, భూ ఆక్రమణలు, గడువు ముగిసిన వస్తువులు, అధికారుల నిర్లక్ష్యాన్ని GPS ఆధారాలతో నివేదించండి.",
+      "Welcome to the ARPC Civic Shield public portal": "ARPC పౌర రక్షణ ప్రజా పోర్టల్‌కు స్వాగతం",
+      "Adivasi Rights Protection Committee (ARPC) • Reg. No. 234 of 2025": "ఆదివాసీ హక్కుల పరిరక్షణ సమితి (ARPC) • రిజి. నం. 234 / 2025",
+      "Founder Login": "వ్యవస్థాపకుడి లాగిన్", "Public Tracker": "ప్రజా ఫిర్యాదుల ట్రాకర్", "Report Issue": "సమస్యను నివేదించండి",
+      "Events & Notices": "కార్యక్రమాలు & ప్రకటనలు", "Member Directory": "సభ్యుల జాబితా", "Total Cases": "మొత్తం కేసులు",
+      "Action / Legal": "చర్యలు / చట్టపరమైనవి", "Active Members": "క్రియాశీల సభ్యులు", "Events & Notices": "కార్యక్రమాలు & ప్రకటనలు",
+      "Jal - Jungle - Zameen": "జల్ - జంగల్ - జమీన్", "Official Civic Transparency & Tribal Rights Portal": "పౌర పారదర్శకత మరియు గిరిజన హక్కుల అధికారిక పోర్టల్",
+      "Search by Case ID, Village, Mandal, or Keyword...": "కేసు సంఖ్య, గ్రామం, మండలం లేదా పదంతో వెతకండి...",
+      "All Statuses": "అన్ని స్థితులు", "Reported": "నివేదించబడింది", "Submitted to ITDA/Collector": "ITDA / కలెక్టర్‌కు సమర్పించబడింది",
+      "Legal Notice Issued": "చట్టపరమైన నోటీసు జారీ చేయబడింది", "Action Taken": "చర్య తీసుకున్నారు", "All Categories": "అన్ని వర్గాలు",
+      "Illegal Construction": "అక్రమ నిర్మాణం", "Land Encroachment": "భూ ఆక్రమణ", "Expired Goods": "గడువు ముగిసిన వస్తువులు",
+      "Official Negligence": "అధికారుల నిర్లక్ష్యం", "Other": "ఇతర", "Submit Geo-Tagged Evidence Report": "స్థాన వివరాలతో ఆధారాల నివేదిక సమర్పించండి",
+      "Attach live GPS coordinates and photographic proof. Demo reports are saved only in this browser and are not sent to ARPC.": "లైవ్ GPS స్థానాన్ని, ఫోటో ఆధారాన్ని జోడించండి. డెమో నివేదికలు ఈ బ్రౌజర్‌లో మాత్రమే సేవ్ అవుతాయి; ARPCకు పంపబడవు.",
+      "Submit Anonymously (Protect Identity)": "పేరు వెల్లడించకుండా సమర్పించండి (గుర్తింపును రక్షించండి)", "Your Name": "మీ పేరు",
+      "Phone Number": "ఫోన్ నంబర్", "Issue Category *": "సమస్య వర్గం *", "Mandal / Village *": "మండలం / గ్రామం *",
+      "Case Title / Short Summary *": "కేసు శీర్షిక / సంక్షిప్త వివరణ *", "Detailed Description *": "వివరమైన వివరణ *",
+      "Live GPS Coordinates": "లైవ్ GPS స్థానాంశాలు", "Capture Live GPS Location": "లైవ్ GPS స్థానాన్ని పొందండి",
+      "Click to capture real coordinates. If GPS is unavailable, you can still submit without coordinates.": "నిజమైన స్థానాంశాలను పొందడానికి నొక్కండి. GPS అందుబాటులో లేకపోయినా నివేదిక సమర్పించవచ్చు.",
+      "Upload Evidence Photo (Optional)": "ఆధార ఫోటోను అప్‌లోడ్ చేయండి (ఐచ్ఛికం)", "Submit Demo Report to Tracker": "డెమో నివేదికను ట్రాకర్‌కు సమర్పించండి",
+      "ARPC Events, Meetings & Official Notices": "ARPC కార్యక్రమాలు, సమావేశాలు & అధికారిక ప్రకటనలు",
+      "Stay updated with community gatherings, awareness drives, and legal notices across ASR District.": "ASR జిల్లాలోని సమూహ సమావేశాలు, అవగాహన కార్యక్రమాలు, చట్టపరమైన ప్రకటనల సమాచారం తెలుసుకోండి.",
+      "Verified ARPC Committee Members": "ధృవీకరించిన ARPC కమిటీ సభ్యులు", "Official directory for field coordination across Alluri Sitharama Raju District.": "అల్లూరి సీతారామరాజు జిల్లాలో క్షేత్ర సమన్వయం కోసం అధికారిక జాబితా.",
+      "Super Admin Command": "సూపర్ అడ్మిన్ నియంత్రణ", "Founder Dashboard": "వ్యవస్థాపక డాష్‌బోర్డ్", "Manage Grievances": "ఫిర్యాదులను నిర్వహించండి",
+      "ARPC Members & IDs": "ARPC సభ్యులు & గుర్తింపు కార్డులు", "Manage Events": "కార్యక్రమాలను నిర్వహించండి", "Audit & Activity Log": "ఆడిట్ & కార్యకలాపాల చిట్టా",
+      "Grievance & Legal Case Management": "ఫిర్యాదులు & చట్టపరమైన కేసుల నిర్వహణ", "Full CRUD control: Update statuses, add legal notes, delete records, or generate formal legal petitions.": "స్థితులను మార్చండి, చట్టపరమైన గమనికలు జోడించండి, రికార్డులు తొలగించండి లేదా అధికారిక పిటిషన్లు రూపొందించండి.",
+      "+ Add Official Case": "+ అధికారిక కేసును జోడించండి", "ARPC Members & Official ID Generator": "ARPC సభ్యులు & అధికారిక గుర్తింపు కార్డు తయారీ",
+      "Add, edit, remove committee members and issue print-ready Official ARPC ID Cards.": "కమిటీ సభ్యులను జోడించండి, సవరించండి, తొలగించండి; ముద్రణకు సిద్ధమైన ARPC గుర్తింపు కార్డులు రూపొందించండి.",
+      "+ Add ARPC Member": "+ ARPC సభ్యుడిని జోడించండి", "Events & Official Notices Manager": "కార్యక్రమాలు & అధికారిక ప్రకటనల నిర్వహణ",
+      "Changes here sync immediately with the Public Events Hub.": "ఇక్కడి మార్పులు ప్రజా కార్యక్రమాల విభాగంలో వెంటనే కనిపిస్తాయి.", "+ Add Event / Notice": "+ కార్యక్రమం / ప్రకటనను జోడించండి",
+      "System Audit & Activity Log": "వ్యవస్థ ఆడిట్ & కార్యకలాపాల చిట్టా", "Permanent record of all Create, Update, Delete, Petition, and ID Card actions.": "సృష్టించడం, నవీకరించడం, తొలగించడం, పిటిషన్, గుర్తింపు కార్డు చర్యల నమోదు.",
+      "Clear Logs": "చిట్టాను తొలగించండి", "Timestamp": "సమయం", "Actor": "చర్య చేసినవారు", "Action": "చర్య", "Details": "వివరాలు",
+      "Prototype only: sample records are illustrative. Changes stay in this browser, and the demo login is not secure authentication.": "ఇది నమూనా మాత్రమే; రికార్డులు ఉదాహరణ కోసం. మార్పులు ఈ బ్రౌజర్‌లోనే ఉంటాయి. డెమో లాగిన్ సురక్షిత ధృవీకరణ కాదు.",
+      "Access & Role Control": "ప్రవేశం & పాత్ర నియంత్రణ", "Founder / Super Admin Login": "వ్యవస్థాపకుడు / సూపర్ అడ్మిన్ లాగిన్",
+      "GPS unavailable": "GPS అందుబాటులో లేదు", "Capturing GPS...": "GPS స్థానాన్ని పొందుతోంది...", "Live GPS Captured": "లైవ్ GPS స్థానం పొందబడింది",
+      "Exact live GPS coordinates locked successfully.": "లైవ్ GPS స్థానాంశాలు విజయవంతంగా నమోదు అయ్యాయి.", "GPS unavailable; report can be submitted without coordinates.": "GPS అందుబాటులో లేదు; స్థానాంశాలు లేకుండానే నివేదిక సమర్పించవచ్చు.",
+      "Live GPS location captured!": "లైవ్ GPS స్థానం పొందబడింది!", "Welcome, Senior Advocate! Founder Dashboard active.": "స్వాగతం, సీనియర్ న్యాయవాది! వ్యవస్థాపక డాష్‌బోర్డ్ ప్రారంభమైంది.",
+      "Switched to ARPC Member View.": "ARPC సభ్యుల వీక్షణకు మార్చబడింది.", "Returned to Public Citizen View.": "ప్రజా పౌర వీక్షణకు తిరిగివచ్చారు.",
+      "Event published to Public Hub!": "కార్యక్రమం ప్రజా విభాగంలో ప్రచురించబడింది!", "Event updated.": "కార్యక్రమం నవీకరించబడింది.", "Event deleted.": "కార్యక్రమం తొలగించబడింది.",
+      "Legal Petition text copied to clipboard!": "చట్టపరమైన పిటిషన్ వచనం క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది!", "Member details updated.": "సభ్యుడి వివరాలు నవీకరించబడ్డాయి.", "Audit logs cleared.": "ఆడిట్ చిట్టా తొలగించబడింది.",
+      "Status updated to ": "స్థితి ఇలా మార్చబడింది: ", "Field note saved for ": "క్షేత్ర గమనిక సేవ్ చేయబడింది: ", "Case ": "కేసు ",
+      " published to Public Tracker!": " ప్రజా ట్రాకర్‌లో ప్రచురించబడింది!", " updated.": " నవీకరించబడింది.", " deleted.": " తొలగించబడింది.",
+      "Official case ": "అధికారిక కేసు ", " created.": " సృష్టించబడింది.", "Member ": "సభ్యుడు ", " added!": " జోడించబడ్డారు!", " removed.": " తొలగించబడ్డారు.",
+      "GPS:": "GPS:", "Date:": "తేదీ:", "Venue:": "వేదిక:", "Member ID:": "సభ్య సంఖ్య:", "Mandal:": "మండలం:", "Phone:": "ఫోన్:", "Blood Group:": "రక్త వర్గం:",
+      "Scan to Verify": "ధృవీకరించడానికి స్కాన్ చేయండి", "Founder & Authorized Signatory": "వ్యవస్థాపకుడు & అధీకృత సంతకదారు", "Yours faithfully,": "విధేయతతో,", "Respected Sir/Madam,": "గౌరవనీయులైన సర్ / మేడమ్,",
+      "Browser GPS unavailable.": "బ్రౌజర్ GPS అందుబాటులో లేదు.", "Location permission blocked in preview.": "ప్రివ్యూలో స్థాన అనుమతి నిరాకరించబడింది.", "No coordinates were attached. You can still submit the report.": "స్థానాంశాలు జోడించబడలేదు. అయినా నివేదిక సమర్పించవచ్చు.",
+      "Founder Mode": "వ్యవస్థాపక మోడ్", "Open Founder Dashboard": "వ్యవస్థాపక డాష్‌బోర్డ్ తెరవండి", "GPS unavailable": "GPS అందుబాటులో లేదు", "Capturing GPS...": "GPS స్థానాన్ని పొందుతోంది...", "Live GPS Captured": "లైవ్ GPS స్థానం పొందబడింది",
+      "Senior Advocate, Paderu — Full CRUD, Legal Petition & ID Card Generator.": "సీనియర్ న్యాయవాది, పాడేరు — పూర్తి నిర్వహణ, చట్టపరమైన పిటిషన్ & గుర్తింపు కార్డు తయారీ.",
+      "Enter Demo Access Code": "డెమో ప్రవేశ కోడ్ నమోదు చేయండి", "Login as Founder (Demo)": "వ్యవస్థాపకుడిగా లాగిన్ (డెమో)",
+      "Demo Password pre-filled:": "డెమో పాస్‌వర్డ్ ముందే నమోదు చేయబడింది:", "ARPC Member": "ARPC సభ్యుడు", "Public Citizen": "ప్రజా పౌరుడు",
+      "View directory & add field notes": "సభ్యుల జాబితా చూడండి, క్షేత్ర గమనికలు జోడించండి", "Track cases & report issues": "కేసులను అనుసరించండి, సమస్యలను నివేదించండి",
+      "Add / Edit Grievance Case": "ఫిర్యాదు కేసును జోడించండి / సవరించండి", "Case Title *": "కేసు శీర్షిక *", "Category": "వర్గం", "Status": "స్థితి",
+      "Mandal/Village *": "మండలం / గ్రామం *", "GPS Lat": "GPS అక్షాంశం", "GPS Lng": "GPS రేఖాంశం", "Incident Description *": "సంఘటన వివరణ *",
+      "Advocate Legal Notes / Field Updates": "న్యాయవాది గమనికలు / క్షేత్ర నవీకరణలు", "Cancel": "రద్దు", "Save Case": "కేసును సేవ్ చేయండి",
+      "Formal Legal Representation / Petition": "అధికారిక చట్టపరమైన వినతి / పిటిషన్", "Auto-drafted for District Collector & ITDA Project Officer": "జిల్లా కలెక్టర్ & ITDA ప్రాజెక్ట్ అధికారికి స్వయంచాలక ముసాయిదా",
+      "Copy Text": "వచనాన్ని కాపీ చేయండి", "Print / Save PDF": "ముద్రించండి / PDFగా సేవ్ చేయండి", "Add / Edit ARPC Member": "ARPC సభ్యుడిని జోడించండి / సవరించండి",
+      "Full Name *": "పూర్తి పేరు *", "Designation *": "హోదా *", "Blood Group": "రక్త వర్గం", "Member Photo (Optional)": "సభ్యుడి ఫోటో (ఐచ్ఛికం)",
+      "Save Member": "సభ్యుడిని సేవ్ చేయండి", "Official ARPC Member ID Card": "ARPC అధికారిక సభ్య గుర్తింపు కార్డు", "Print / Save ID Card": "గుర్తింపు కార్డును ముద్రించండి / సేవ్ చేయండి", "Close": "మూసివేయండి",
+      "Add / Edit Event": "కార్యక్రమాన్ని జోడించండి / సవరించండి", "Event / Notice Title *": "కార్యక్రమం / ప్రకటన శీర్షిక *", "Date *": "తేదీ *", "Time *": "సమయం *",
+      "Venue / Address *": "వేదిక / చిరునామా *", "Description *": "వివరణ *", "Save Event": "కార్యక్రమాన్ని సేవ్ చేయండి", "Confirm Action": "చర్యను నిర్ధారించండి",
+      "Are you sure you want to proceed?": "కొనసాగించాలనుకుంటున్నారా?", "Confirm": "నిర్ధారించండి", "No matching cases found.": "సరిపోలే కేసులు లేవు.",
+      "No upcoming events.": "రాబోయే కార్యక్రమాలు లేవు.", "No grievances recorded.": "ఫిర్యాదులు నమోదు కాలేదు.", "No activity logs yet.": "ఇంకా కార్యకలాపాల చిట్టా లేదు.",
+      "View GPS": "GPS చూడండి", "No GPS": "GPS లేదు", "Share on WhatsApp": "WhatsAppలో పంచుకోండి", "Share Invitation on WhatsApp": "ఆహ్వానాన్ని WhatsAppలో పంచుకోండి",
+      "Official Note:": "అధికారిక గమనిక:", "Legal/Field Note:": "చట్టపరమైన / క్షేత్ర గమనిక:", "By:": "నివేదించినవారు:", "Save": "సేవ్ చేయండి", "Edit": "సవరించండి", "Delete": "తొలగించండి",
+      "Generate Legal Petition": "చట్టపరమైన పిటిషన్ రూపొందించండి", "Generate Official ID Card": "అధికారిక గుర్తింపు కార్డు రూపొందించండి", "Add New ARPC Member": "కొత్త ARPC సభ్యుడిని జోడించండి",
+      "Add New Event / Notice": "కొత్త కార్యక్రమం / ప్రకటనను జోడించండి", "Member Directory": "సభ్యుల జాబితా", "Founder Mode": "వ్యవస్థాపక మోడ్", "ARPC Member": "ARPC సభ్యుడు",
+      "Open Founder Dashboard": "వ్యవస్థాపక డాష్‌బోర్డ్ తెరవండి", "View Public Portal": "ప్రజా పోర్టల్ చూడండి", "Exit Role": "పాత్ర నుంచి నిష్క్రమించండి",
+      "Logged in as:": "లాగిన్ చేసినవారు:", "Returned to Public Citizen View.": "ప్రజా పౌర వీక్షణకు తిరిగివచ్చారు.", "Switched to English": "ఇంగ్లీష్‌కు మార్చబడింది",
+      "Logged in as: Founder & Senior Advocate (Full Super Admin Control)": "లాగిన్ చేసినవారు: వ్యవస్థాపకుడు & సీనియర్ న్యాయవాది (పూర్తి సూపర్ అడ్మిన్ నియంత్రణ)",
+      "Logged in as: Verified ARPC Member (Directory & Field Notes enabled)": "లాగిన్ చేసినవారు: ధృవీకరించిన ARPC సభ్యుడు (సభ్యుల జాబితా, క్షేత్ర గమనికలు అందుబాటులో ఉన్నాయి)",
+      "Invalid password. Use demo password: ARPC2026": "తప్పు పాస్‌వర్డ్. డెమో పాస్‌వర్డ్ వాడండి: ARPC2026", "Storage limit reached (try smaller photos).": "నిల్వ పరిమితి చేరింది (చిన్న ఫోటోను ప్రయత్నించండి).",
+      "Submit Geo-Tagged Evidence Report": "స్థాన ఆధారాలతో నివేదిక సమర్పించండి", "Report Issue": "సమస్యను నివేదించండి", "Events & Official Notices Manager": "కార్యక్రమాలు & ప్రకటనల నిర్వహణ",
+      "Language changed to Telugu": "తెలుగు భాషకు మార్చబడింది", "e.g., Ramesh Korra": "ఉదా., రమేష్ కొర్రా", "10-digit mobile": "10 అంకెల మొబైల్ నంబర్",
+      "e.g., Lothugedda, Chintapalli Mandal": "ఉదా., లోతుగెడ్డ, చింతపల్లి మండలం", "e.g., Unauthorized multi-story structure on tribal land": "ఉదా., గిరిజన భూమిపై అనధికార బహుళ అంతస్తుల నిర్మాణం",
+      "Describe what happened, names of responsible parties/officials, and exact landmark...": "ఏం జరిగింది, బాధ్యుల పేర్లు, ఖచ్చితమైన గుర్తింపు స్థలాన్ని వివరించండి...",
+      "Latitude (e.g., 17.8722)": "అక్షాంశం (ఉదా., 17.8722)", "Longitude (e.g., 82.3541)": "రేఖాంశం (ఉదా., 82.3541)",
+      "Search by Case ID, Village, Mandal, or Keyword...": "కేసు సంఖ్య, గ్రామం, మండలం లేదా పదంతో వెతకండి...", "Enter Demo Access Code": "డెమో ప్రవేశ కోడ్ నమోదు చేయండి",
+      "e.g., Kammidi Srinivas": "ఉదా., కమ్మిడి శ్రీనివాస్", "e.g., Mandal Coordinator": "ఉదా., మండల సమన్వయకర్త", "Chintapalli": "చింతపల్లి",
+      "9876543210": "9876543210", "e.g., ARPC Foundation Day": "ఉదా., ARPC ఆవిర్భావ దినోత్సవం", "10-12-2026": "10-12-2026",
+      "10:00 AM": "ఉదయం 10:00", "Rallagedda Village, Chintapalli Mandal": "రాళ్లగెడ్డ గ్రామం, చింతపల్లి మండలం",
+      "Add New ARPC Member": "కొత్త ARPC సభ్యుడిని జోడించండి", "Add New Event / Notice": "కొత్త కార్యక్రమం / ప్రకటనను జోడించండి",
+      "View GPS ↗": "GPS చూడండి ↗", "Submit Anonymously (Protect Identity)": "పేరు వెల్లడించకుండా సమర్పించండి (గుర్తింపును రక్షించండి)",
+      "No matching cases found.": "సరిపోలే కేసులు లేవు.", "No grievances recorded.": "ఫిర్యాదులు నమోదు కాలేదు.", "No upcoming events.": "రాబోయే కార్యక్రమాలు లేవు."
+    };
+    Object.assign(TELUGU_TEXT, {
+      "Alluri Sitharama Raju District — Paderu Division • Reg. No. 234 of 2025": "అల్లూరి సీతారామరాజు జిల్లా — పాడేరు డివిజన్ • రిజి. నం. 234 / 2025",
+      "Official directory for field coordination across Alluri Sitharama Raju District.": "అల్లూరి సీతారామరాజు జిల్లాలో క్షేత్ర సమన్వయం కోసం అధికారిక జాబితా.",
+      "ARPC Foundation Day (ఆవిర్భావ దినోత్సవం)": "ARPC ఆవిర్భావ దినోత్సవం",
+      "GPS unavailable; report can be submitted without coordinates.": "GPS అందుబాటులో లేదు; స్థానాంశాలు లేకుండానే నివేదిక సమర్పించవచ్చు.",
+      "Add Official Grievance Case": "అధికారిక ఫిర్యాదు కేసును జోడించండి", "Edit Event / Notice": "కార్యక్రమం / ప్రకటనను సవరించండి",
+      "Senior Advocate": "సీనియర్ న్యాయవాది", "Founder Mode": "వ్యవస్థాపక మోడ్", "Switch View": "వీక్షణను మార్చండి",
+      "The case has been saved.": "కేసు సేవ్ చేయబడింది.", "Delete Grievance Case?": "ఫిర్యాదు కేసును తొలగించాలా?",
+      "Delete Event?": "కార్యక్రమాన్ని తొలగించాలా?", "Delete Member?": "సభ్యుడిని తొలగించాలా?", "Clear Audit Logs?": "ఆడిట్ చిట్టాను తొలగించాలా?"
+    });
+    const translatedTextNodes = new WeakMap();
+    const translatedAttributes = new WeakMap();
+
+    function translatePhrase(value) {
+      let text = String(value ?? "");
+      if (state.lang !== "te") return text;
+      const trimmed = text.trim();
+      if (TELUGU_TEXT[trimmed]) return text.replace(trimmed, TELUGU_TEXT[trimmed]);
+      for (const [english, telugu] of Object.entries(TELUGU_TEXT).sort((a, b) => b[0].length - a[0].length)) {
+        if (english.length > 3 && (english.includes(" ") || english.endsWith(":")) && text.includes(english)) text = text.replaceAll(english, telugu);
+      }
+      return text;
+    }
+
+    function translatePage() {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement?.closest('script, style, [translate="no"]')) continue;
+        if (!translatedTextNodes.has(node)) translatedTextNodes.set(node, node.nodeValue);
+        node.nodeValue = translatePhrase(translatedTextNodes.get(node));
+      }
+      document.querySelectorAll("input[placeholder], textarea[placeholder], [title], [aria-label], img[alt]").forEach(el => {
+        if (el.closest('[translate="no"]')) return;
+        let originals = translatedAttributes.get(el);
+        if (!originals) { originals = {}; translatedAttributes.set(el, originals); }
+        ["placeholder", "title", "aria-label", "alt"].forEach(attr => {
+          if (!el.hasAttribute(attr)) return;
+          if (!(attr in originals)) originals[attr] = el.getAttribute(attr);
+          el.setAttribute(attr, translatePhrase(originals[attr]));
+        });
+      });
+      document.documentElement.lang = state.lang === "te" ? "te" : "en";
+      document.title = translatePhrase("ARPC Civic Shield | Adivasi Rights Protection Committee");
+      document.getElementById("lang-toggle-label").textContent = state.lang === "en" ? "తెలుగు" : "English";
+    }
+
     const I18N = {
       en: {
         appTitle: "ARPC Civic Shield",
@@ -890,6 +1024,7 @@
     // --- STORAGE HELPERS ---
     function loadState() {
       try {
+        state.lang = localStorage.getItem("arpc_lang") === "te" ? "te" : "en";
         state.grievances = JSON.parse(localStorage.getItem("arpc_grievances")) || DEFAULT_GRIEVANCES;
         state.members = JSON.parse(localStorage.getItem("arpc_members")) || DEFAULT_MEMBERS;
         state.events = JSON.parse(localStorage.getItem("arpc_events")) || DEFAULT_EVENTS;
@@ -934,7 +1069,7 @@
       const toast = document.createElement("div");
       const bg = type === "error" ? "bg-red-700" : type === "info" ? "bg-forest-800" : "bg-forest-900";
       toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold border-l-4 border-saffron-500 pointer-events-auto transition-all`;
-      toast.textContent = msg;
+      toast.textContent = translatePhrase(msg);
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = "0";
@@ -943,8 +1078,8 @@
     }
 
     function openConfirmModal(title, msg, onConfirm) {
-      document.getElementById("confirm-title").textContent = title;
-      document.getElementById("confirm-msg").textContent = msg;
+      document.getElementById("confirm-title").textContent = translatePhrase(title);
+      document.getElementById("confirm-msg").textContent = translatePhrase(msg);
       const okBtn = document.getElementById("confirm-ok-btn");
       okBtn.onclick = () => {
         closeModal("confirm-modal");
@@ -953,7 +1088,7 @@
       openModal("confirm-modal");
     }
 
-    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); translatePage(); }
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     function escapeHTML(value) {
@@ -965,12 +1100,9 @@
     // --- BILINGUAL TOGGLE ---
     function toggleLanguage() {
       state.lang = state.lang === "en" ? "te" : "en";
-      document.getElementById("lang-toggle-label").textContent = state.lang === "en" ? "తెలుగు" : "English";
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (I18N[state.lang][key]) el.textContent = I18N[state.lang][key];
-      });
-      showToast(state.lang === "te" ? "తెలుగు భాష ఎంచుకోబడింది" : "Switched to English", "info");
+      try { localStorage.setItem("arpc_lang", state.lang); } catch (e) { }
+      translatePage();
+      showToast(state.lang === "te" ? "Language changed to Telugu" : "Switched to English", "info");
     }
 
     // --- ROLE & NAVIGATION LOGIC ---
@@ -1017,7 +1149,7 @@
         state.founderViewActive = false;
         statusBar.classList.add("hidden");
         memberDirTab.classList.add("hidden");
-        roleBtnText.textContent = I18N[state.lang].founderLogin;
+        roleBtnText.textContent = "Founder Login";
         switchPublicTab("tracker");
       }
       renderViewVisibility();
@@ -1028,6 +1160,7 @@
       state.founderViewActive = !state.founderViewActive;
       document.getElementById("toggle-dashboard-btn").textContent = state.founderViewActive ? "View Public Portal" : "Open Founder Dashboard";
       renderViewVisibility();
+      translatePage();
     }
 
     function logoutToPublic() {
@@ -1127,10 +1260,12 @@
         btn.textContent = "GPS unavailable";
         msg.textContent = `${reason} No coordinates were attached. You can still submit the report.`;
         showToast("GPS unavailable; report can be submitted without coordinates.", "info");
+        translatePage();
       };
 
       if (!navigator.geolocation) {
         applyFallback("Browser GPS unavailable.");
+        translatePage();
         return;
       }
       navigator.geolocation.getCurrentPosition(
@@ -1140,6 +1275,7 @@
           btn.textContent = "✅ Live GPS Captured";
           msg.textContent = "Exact live GPS coordinates locked successfully.";
           showToast("Live GPS location captured!");
+          translatePage();
         },
         () => applyFallback("Location permission blocked in preview."),
         { timeout: 5000 }
@@ -1226,17 +1362,17 @@
                 <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${getStatusBadgeClass(g.status)}">${g.status}</span>
               </div>
               <div class="text-[11px] font-bold text-saffron-700 uppercase tracking-wide mb-1">${g.category}</div>
-              <h4 class="text-base font-extrabold text-slate-900 leading-snug mb-2">${escapeHTML(g.title)}</h4>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3 flex-1">${escapeHTML(g.description)}</p>
-              ${g.notes ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 mb-3"><strong>Official Note:</strong> ${escapeHTML(g.notes)}</div>` : ""}
+              <h4 class="text-base font-extrabold text-slate-900 leading-snug mb-2"><span translate="no">${escapeHTML(g.title)}</span></h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3 flex-1"><span translate="no">${escapeHTML(g.description)}</span></p>
+              ${g.notes ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 mb-3"><strong>Official Note:</strong> <span translate="no">${escapeHTML(g.notes)}</span></div>` : ""}
               <div class="text-xs text-slate-500 space-y-1 border-t border-slate-100 pt-3">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="truncate">📍 ${escapeHTML(g.location)}</span>
+                  <span class="truncate">📍 <span translate="no">${escapeHTML(g.location)}</span></span>
                   ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-forest-700 hover:underline font-bold shrink-0">View GPS ↗</a>` : `<span class="text-slate-400">No GPS</span>`}
                 </div>
                 <div class="flex items-center justify-between text-[11px]">
-                  <span>🕒 ${escapeHTML(g.timestamp)}</span>
-                  <span>By: ${escapeHTML(g.reporter)}</span>
+                  <span>🕒 <span translate="no">${escapeHTML(g.timestamp)}</span></span>
+                  <span>By: <span translate="no">${escapeHTML(g.reporter)}</span></span>
                 </div>
               </div>
               ${memberNoteBox}
@@ -1275,11 +1411,11 @@
           <div class="bg-white rounded-2xl shadow-sm border-l-4 border-saffron-600 border-y border-r border-slate-200 p-5 flex flex-col justify-between">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-50 text-forest-900 text-xs font-bold mb-3">
-                <span>📅 ${ev.date}</span> • <span>🕒 ${ev.time}</span>
+                <span>📅 <span translate="no">${escapeHTML(ev.date)}</span></span> • <span>🕒 <span translate="no">${escapeHTML(ev.time)}</span></span>
               </div>
-              <h4 class="text-lg font-extrabold text-forest-900 mb-1.5">${escapeHTML(ev.title)}</h4>
-              <p class="text-xs font-semibold text-saffron-700 mb-2">📍 ${ev.venue}</p>
-              <p class="text-sm text-slate-600 leading-relaxed mb-4">${escapeHTML(ev.description)}</p>
+              <h4 class="text-lg font-extrabold text-forest-900 mb-1.5"><span translate="no">${escapeHTML(ev.title)}</span></h4>
+              <p class="text-xs font-semibold text-saffron-700 mb-2">📍 <span translate="no">${escapeHTML(ev.venue)}</span></p>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4"><span translate="no">${escapeHTML(ev.description)}</span></p>
             </div>
             <a href="https://wa.me/?text=${waText}" target="_blank" class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
               📲 Share Invitation on WhatsApp
@@ -1297,8 +1433,8 @@
           ${renderAvatar(m, "w-14 h-14 text-lg")}
           <div class="min-w-0">
             <div class="text-xs font-mono font-bold text-saffron-700">${m.id}</div>
-            <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHTML(m.name)}</h4>
-            <div class="text-xs font-semibold text-forest-800">${escapeHTML(m.designation)}</div>
+            <h4 class="text-sm font-extrabold text-slate-900 truncate"><span translate="no">${escapeHTML(m.name)}</span></h4>
+            <div class="text-xs font-semibold text-forest-800"><span translate="no">${escapeHTML(m.designation)}</span></div>
             <div class="text-[11px] text-slate-500 mt-0.5">📍 ${m.mandal} • 📞 ${m.phone}</div>
           </div>
         </div>
@@ -1331,10 +1467,10 @@
                 <span class="text-xs font-bold text-saffron-700">${g.category}</span>
                 <span class="text-xs text-slate-400">• ${g.timestamp}</span>
               </div>
-              <h4 class="text-base font-extrabold text-slate-900">${escapeHTML(g.title)}</h4>
-              <p class="text-xs text-slate-600 mt-1">${escapeHTML(g.description)}</p>
-              <div class="text-xs text-slate-500 mt-2">📍 ${g.location} (GPS: ${g.lat}, ${g.lng})</div>
-              ${g.notes ? `<div class="mt-2 text-xs bg-amber-50 border border-amber-200 text-amber-950 p-2 rounded-lg"><strong>Legal/Field Note:</strong> ${g.notes}</div>` : ""}
+              <h4 class="text-base font-extrabold text-slate-900"><span translate="no">${escapeHTML(g.title)}</span></h4>
+              <p class="text-xs text-slate-600 mt-1"><span translate="no">${escapeHTML(g.description)}</span></p>
+              <div class="text-xs text-slate-500 mt-2">📍 <span translate="no">${escapeHTML(g.location)} (GPS: ${escapeHTML(g.lat)}, ${escapeHTML(g.lng)})</span></div>
+              ${g.notes ? `<div class="mt-2 text-xs bg-amber-50 border border-amber-200 text-amber-950 p-2 rounded-lg"><strong>Legal/Field Note:</strong> <span translate="no">${escapeHTML(g.notes)}</span></div>` : ""}
             </div>
 
             <div class="flex flex-col gap-2 shrink-0 md:w-56">
@@ -1552,8 +1688,8 @@ Paderu Division, Alluri Sitharama Raju District (Reg. No. 234 of 2025)`;
             ${renderAvatar(m, "w-14 h-14 text-lg")}
             <div class="min-w-0">
               <div class="text-xs font-mono font-bold text-saffron-700">${m.id}</div>
-              <h4 class="text-base font-extrabold text-slate-900 truncate">${m.name}</h4>
-              <div class="text-xs font-bold text-forest-800">${m.designation}</div>
+              <h4 class="text-base font-extrabold text-slate-900 truncate"><span translate="no">${escapeHTML(m.name)}</span></h4>
+              <div class="text-xs font-bold text-forest-800"><span translate="no">${escapeHTML(m.designation)}</span></div>
               <div class="text-xs text-slate-500">📍 ${m.mandal} • 📞 ${m.phone} • 🩸 ${m.blood}</div>
             </div>
           </div>
@@ -1703,10 +1839,10 @@ Paderu Division, Alluri Sitharama Raju District (Reg. No. 234 of 2025)`;
       container.innerHTML = state.events.map(ev => `
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between gap-4">
           <div>
-            <div class="text-xs font-bold text-saffron-700">📅 ${ev.date} • 🕒 ${ev.time}</div>
-            <h4 class="text-base font-extrabold text-forest-900 mt-0.5">${ev.title}</h4>
-            <div class="text-xs font-semibold text-slate-600 mt-1">📍 ${ev.venue}</div>
-            <p class="text-xs text-slate-500 mt-1.5">${ev.description}</p>
+            <div class="text-xs font-bold text-saffron-700">📅 <span translate="no">${escapeHTML(ev.date)}</span> • 🕒 <span translate="no">${escapeHTML(ev.time)}</span></div>
+            <h4 class="text-base font-extrabold text-forest-900 mt-0.5"><span translate="no">${escapeHTML(ev.title)}</span></h4>
+            <div class="text-xs font-semibold text-slate-600 mt-1">📍 <span translate="no">${escapeHTML(ev.venue)}</span></div>
+            <p class="text-xs text-slate-500 mt-1.5"><span translate="no">${escapeHTML(ev.description)}</span></p>
           </div>
           <div class="flex sm:flex-col gap-2 shrink-0">
             <button onclick="openEventModal('${ev.id}')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">✏️ Edit</button>
@@ -1780,6 +1916,7 @@ Paderu Division, Alluri Sitharama Raju District (Reg. No. 234 of 2025)`;
       const tbody = document.getElementById("audit-log-tbody");
       if (state.auditLogs.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">No activity logs yet.</td></tr>`;
+        translatePage();
         return;
       }
       tbody.innerHTML = state.auditLogs.map(log => `
@@ -1787,9 +1924,10 @@ Paderu Division, Alluri Sitharama Raju District (Reg. No. 234 of 2025)`;
           <td class="px-4 py-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${log.timestamp}</td>
           <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${log.actor}</td>
           <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-forest-50 text-forest-900 font-mono text-[11px] font-bold">${log.action}</span></td>
-          <td class="px-4 py-3 text-slate-600">${log.details}</td>
+          <td class="px-4 py-3 text-slate-600"><span translate="no">${escapeHTML(log.details)}</span></td>
         </tr>
       `).join("");
+      translatePage();
     }
 
     function confirmClearLogs() {
@@ -1811,6 +1949,7 @@ Paderu Division, Alluri Sitharama Raju District (Reg. No. 234 of 2025)`;
       renderFounderMembers();
       renderFounderEvents();
       renderAuditLogs();
+      translatePage();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
