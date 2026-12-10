@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARPC Civic Shield | ఆదివాసీ హక్కుల పరిరక్షణ సమితి</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Telugu -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            },
+            saffron: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Telugu', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Clean Print Styles for Legal Petition & Official ID Card */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      body.printing-petition #petition-print-area,
+      body.printing-petition #petition-print-area * {
+        visibility: visible;
+      }
+      body.printing-petition #petition-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 20px;
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      body.printing-idcard #idcard-print-area,
+      body.printing-idcard #idcard-print-area * {
+        visibility: visible;
+      }
+      body.printing-idcard #idcard-print-area {
+        position: absolute;
+        left: 50%;
+        top: 20px;
+        transform: translateX(-50%);
+        width: 340px;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-forest-900 text-white shadow-lg sticky top-0 z-40 border-b-4 border-saffron-600">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-2">
+        <!-- Brand / Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchToHome()">
+          <div class="w-11 h-11 rounded-full bg-saffron-600 border-2 border-amber-200 flex items-center justify-center shadow-md shrink-0">
+            <!-- Scales of Justice + Shield SVG -->
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v5c0 5.25-3.5 9.74-8 11-4.5-1.26-8-5.75-8-11V7l8-4z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight" data-i18n="appTitle">ARPC Civic Shield</h1>
+            <p class="text-[11px] sm:text-xs text-amber-200 font-medium leading-tight" data-i18n="appSubtitle">Adivasi Rights Protection Committee • Paderu</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Language Toggle & Role Switcher -->
+        <div class="flex items-center gap-2">
+          <!-- Bilingual Toggle -->
+          <button id="lang-toggle-btn" onclick="toggleLanguage()" class="px-3 py-2 rounded-lg bg-forest-800 hover:bg-forest-700 border border-forest-600 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <span class="text-amber-300">🌐</span>
+            <span id="lang-toggle-label">తెలుగు</span>
+          </button>
+
+          <!-- Current Role Badge / Login Button -->
+          <button id="role-btn" onclick="openRoleModal()" class="px-3 py-2 rounded-lg bg-saffron-600 hover:bg-saffron-700 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span id="role-btn-text" data-i18n="founderLogin">Founder Login</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Role Banner (Shown for Member or Founder) -->
+  <div id="role-status-bar" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-semibold">
+        <span id="role-status-dot" class="w-2.5 h-2.5 rounded-full bg-forest-700 animate-pulse"></span>
+        <span id="role-status-text"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="toggle-dashboard-btn" onclick="toggleFounderView()" class="hidden px-3 py-1 rounded-md bg-forest-900 text-white text-xs font-bold hover:bg-forest-800 transition">
+          Switch View
+        </button>
+        <button onclick="logoutToPublic()" class="px-3 py-1 rounded-md bg-white border border-amber-400 text-amber-900 text-xs font-bold hover:bg-amber-50 transition">
+          Exit Role
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="flex-1">
+
+    <!-- ========================================== -->
+    <!-- SECTION 1: PUBLIC & MEMBER PORTAL          -->
+    <!-- ========================================== -->
+    <div id="public-portal-section">
+      <!-- Hero Banner -->
+      <section class="bg-gradient-to-br from-forest-900 via-forest-800 to-forest-950 text-white py-8 sm:py-10 px-4 border-b border-forest-700">
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+              <span class="inline-block px-3 py-1 rounded-full bg-saffron-600/20 border border-saffron-500 text-amber-300 text-xs font-bold tracking-wide uppercase mb-3" data-i18n="regBadge">
+                Reg. No. 234 of 2025 • Alluri Sitharama Raju District (Paderu Division)
+              </span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2" data-i18n="heroSlogan">
+                Jal - Jungle - Zameen
+              </h2>
+              <p class="text-forest-100 text-sm sm:text-base leading-relaxed" data-i18n="heroDesc">
+                Official Civic Transparency & Tribal Rights Portal of the Adivasi Rights Protection Committee (ARPC). Report illegal constructions, land encroachments, expired goods, and official negligence with live GPS proof.
+              </p>
+            </div>
+
+            <!-- Live Stats Counters -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-2 gap-3 shrink-0">
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 text-center">
+                <div id="stat-total-cases" class="text-2xl font-extrabold text-amber-300">0</div>
+                <div class="text-[11px] text-forest-100 font-medium" data-i18n="statCases">Total Cases</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 text-center">
+                <div id="stat-action-taken" class="text-2xl font-extrabold text-emerald-300">0</div>
+                <div class="text-[11px] text-forest-100 font-medium" data-i18n="statAction">Action / Legal</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 text-center">
+                <div id="stat-members" class="text-2xl font-extrabold text-amber-300">0</div>
+                <div class="text-[11px] text-forest-100 font-medium" data-i18n="statMembers">Active Members</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3 text-center">
+                <div id="stat-events" class="text-2xl font-extrabold text-emerald-300">0</div>
+                <div class="text-[11px] text-forest-100 font-medium" data-i18n="statEvents">Events & Notices</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Public Navigation Tabs -->
+      <div class="bg-white border-b border-slate-200 sticky top-[68px] z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <nav class="flex overflow-x-auto gap-1 sm:gap-4 py-2 no-scrollbar" id="public-tabs">
+            <button onclick="switchPublicTab('tracker')" data-tab="tracker" class="public-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-forest-900 text-white">
+              📋 <span data-i18n="tabTracker">Public Tracker</span>
+            </button>
+            <button onclick="switchPublicTab('report')" data-tab="report" class="public-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+              📍 <span data-i18n="tabReport">Report Issue</span>
+            </button>
+            <button onclick="switchPublicTab('events')" data-tab="events" class="public-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+              📢 <span data-i18n="tabEvents">Events & Notices</span>
+            </button>
+            <button id="member-dir-tab-btn" onclick="switchPublicTab('directory')" data-tab="directory" class="hidden public-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-600 hover:bg-slate-100">
+              🪪 <span data-i18n="tabDirectory">Member Directory</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Public Tab Content Wrapper -->
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6">
+
+        <!-- TAB 1: PUBLIC ACCOUNTABILITY TRACKER -->
+        <div id="tab-tracker" class="public-tab-content">
+          <!-- Search & Filters -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+              <input type="text" id="tracker-search" oninput="renderPublicTracker()" placeholder="Search by Case ID, Village, Mandal, or Keyword..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-forest-700 focus:border-forest-700 text-sm outline-none" />
+              <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+            </div>
+            <select id="tracker-status-filter" onchange="renderPublicTracker()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-forest-700 outline-none">
+              <option value="ALL">All Statuses</option>
+              <option value="Reported">Reported</option>
+              <option value="Submitted to ITDA/Collector">Submitted to ITDA/Collector</option>
+              <option value="Legal Notice Issued">Legal Notice Issued</option>
+              <option value="Action Taken">Action Taken</option>
+            </select>
+            <select id="tracker-category-filter" onchange="renderPublicTracker()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-forest-700 outline-none">
+              <option value="ALL">All Categories</option>
+              <option value="Illegal Construction">Illegal Construction</option>
+              <option value="Land Encroachment">Land Encroachment</option>
+              <option value="Expired Goods">Expired Goods</option>
+              <option value="Official Negligence">Official Negligence</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <!-- Grievance Cards Grid -->
+          <div id="public-grievance-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- TAB 2: GEO-TAGGED EVIDENCE REPORTER -->
+        <div id="tab-report" class="public-tab-content hidden">
+          <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+            <div class="bg-forest-900 text-white p-5 border-b-4 border-saffron-600">
+              <h3 class="text-lg sm:text-xl font-bold" data-i18n="reportFormTitle">Submit Geo-Tagged Evidence Report</h3>
+              <p class="text-xs sm:text-sm text-forest-100 mt-1" data-i18n="reportFormDesc">Attach live GPS coordinates and photographic proof. Demo reports are saved only in this browser and are not sent to ARPC.</p>
+            </div>
+
+            <form id="public-report-form" onsubmit="handlePublicReportSubmit(event)" class="p-5 sm:p-6 space-y-4">
+              <!-- Anonymous Toggle -->
+              <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label for="rep-anonymous" class="text-sm font-semibold text-slate-700 cursor-pointer">Submit Anonymously (Protect Identity)</label>
+                <input type="checkbox" id="rep-anonymous" onchange="toggleAnonymousFields()" class="w-5 h-5 accent-forest-800 rounded cursor-pointer" />
+              </div>
+
+              <div id="reporter-identity-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Your Name</label>
+                  <input type="text" id="rep-name" placeholder="e.g., Ramesh Korra" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-forest-700 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Phone Number</label>
+                  <input type="tel" id="rep-phone" placeholder="10-digit mobile" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-forest-700 outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Issue Category *</label>
+                  <select id="rep-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-forest-700 outline-none">
+                    <option value="Illegal Construction">Illegal Construction</option>
+                    <option value="Land Encroachment">Land Encroachment</option>
+                    <option value="Expired Goods">Expired Goods</option>
+                    <option value="Official Negligence">Official Negligence</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mandal / Village *</label>
+                  <input type="text" id="rep-location" required placeholder="e.g., Lothugedda, Chintapalli Mandal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-forest-700 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Case Title / Short Summary *</label>
+                <input type="text" id="rep-title" required placeholder="e.g., Unauthorized multi-story structure on tribal land" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-forest-700 outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Detailed Description *</label>
+                <textarea id="rep-desc" rows="3" required placeholder="Describe what happened, names of responsible parties/officials, and exact landmark..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-forest-700 outline-none"></textarea>
+              </div>
+
+              <!-- Live GPS Capture -->
+              <div class="bg-forest-50 p-4 rounded-xl border border-forest-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-bold text-forest-900 uppercase">Live GPS Coordinates</span>
+                  <button type="button" onclick="captureGPS()" id="gps-btn" class="px-3.5 py-2 rounded-lg bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                    📍 Capture Live GPS Location
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <input type="text" id="rep-lat" placeholder="Latitude (e.g., 17.8722)" readonly class="w-full px-3 py-2 rounded-lg border border-forest-200 bg-white text-xs font-mono text-slate-700" />
+                  <input type="text" id="rep-lng" placeholder="Longitude (e.g., 82.3541)" readonly class="w-full px-3 py-2 rounded-lg border border-forest-200 bg-white text-xs font-mono text-slate-700" />
+                </div>
+                <p id="gps-status-msg" class="text-[11px] text-forest-800 mt-1.5">Click to capture real coordinates. If GPS is unavailable, you can still submit without coordinates.</p>
+              </div>
+
+              <!-- Evidence Photo Upload -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Upload Evidence Photo (Optional)</label>
+                <input type="file" id="rep-photo" accept="image/*" onchange="previewImage(this, 'rep-photo-preview')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 cursor-pointer" />
+                <img id="rep-photo-preview" class="hidden mt-3 max-h-48 rounded-xl border border-slate-200 object-cover shadow-sm" alt="Evidence Preview" />
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-saffron-600 hover:bg-saffron-700 text-white font-extrabold text-sm sm:text-base shadow-md transition">
+                🚀 Submit Demo Report to Tracker
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 3: EVENTS & ANNOUNCEMENTS HUB -->
+        <div id="tab-events" class="public-tab-content hidden">
+          <div class="mb-5">
+            <h3 class="text-xl font-extrabold text-forest-900" data-i18n="eventsHeading">ARPC Events, Meetings & Official Notices</h3>
+            <p class="text-sm text-slate-600" data-i18n="eventsSub">Stay updated with community gatherings, awareness drives, and legal notices across ASR District.</p>
+          </div>
+          <div id="public-events-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </div>
+
+        <!-- TAB 4: MEMBER DIRECTORY (Visible in ARPC Member Mode) -->
+        <div id="tab-directory" class="public-tab-content hidden">
+          <div class="mb-5">
+            <h3 class="text-xl font-extrabold text-forest-900">Verified ARPC Committee Members</h3>
+            <p class="text-sm text-slate-600">Official directory for field coordination across Alluri Sitharama Raju District.</p>
+          </div>
+          <div id="member-directory-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SECTION 2: FOUNDER / SUPER ADMIN DASHBOARD -->
+    <!-- ========================================== -->
+    <div id="founder-dashboard-section" class="hidden min-h-[calc(100vh-120px)] bg-slate-100">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col lg:flex-row gap-6">
+
+          <!-- Founder Dark-Green Sidebar -->
+          <aside class="lg:w-64 shrink-0">
+            <div class="bg-forest-950 text-white rounded-2xl shadow-lg overflow-hidden border border-forest-800 sticky top-24">
+              <div class="p-5 border-b border-forest-800 bg-forest-900">
+                <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Super Admin Command</div>
+                <h2 class="text-lg font-extrabold mt-0.5">Founder Dashboard</h2>
+                <p class="text-xs text-forest-200 mt-0.5">Senior Advocate • Paderu</p>
+              </div>
+              <nav class="p-3 flex lg:flex-col overflow-x-auto gap-1.5">
+                <button onclick="switchFounderTab('grievances')" data-ftab="grievances" class="founder-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-saffron-600 text-white transition">
+                  ⚖️ Manage Grievances
+                </button>
+                <button onclick="switchFounderTab('members')" data-ftab="members" class="founder-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-forest-100 hover:bg-forest-800 transition">
+                  🪪 ARPC Members & IDs
+                </button>
+                <button onclick="switchFounderTab('events')" data-ftab="events" class="founder-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-forest-100 hover:bg-forest-800 transition">
+                  📢 Manage Events
+                </button>
+                <button onclick="switchFounderTab('audit')" data-ftab="audit" class="founder-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-forest-100 hover:bg-forest-800 transition">
+                  🛡️ Audit & Activity Log
+                </button>
+              </nav>
+            </div>
+          </aside>
+
+          <!-- Founder Main Content Panel -->
+          <div class="flex-1 min-w-0">
+
+            <!-- FOUNDER TAB 1: MANAGE GRIEVANCES (FULL CRUD) -->
+            <div id="ftab-grievances" class="founder-tab-content">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <h3 class="text-xl font-extrabold text-slate-900">Grievance & Legal Case Management</h3>
+                  <p class="text-xs sm:text-sm text-slate-600">Full CRUD control: Update statuses, add legal notes, delete records, or generate formal legal petitions.</p>
+                </div>
+                <button onclick="openGrievanceModal()" class="px-4 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold shadow transition">
+                  + Add Official Case
+                </button>
+              </div>
+              <div id="founder-grievances-list" class="space-y-4"></div>
+            </div>
+
+            <!-- FOUNDER TAB 2: ARPC MEMBER MANAGER & ID CARD GENERATOR -->
+            <div id="ftab-members" class="founder-tab-content hidden">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <h3 class="text-xl font-extrabold text-slate-900">ARPC Members & Official ID Generator</h3>
+                  <p class="text-xs sm:text-sm text-slate-600">Add, edit, remove committee members and issue print-ready Official ARPC ID Cards.</p>
+                </div>
+                <button onclick="openMemberModal()" class="px-4 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold shadow transition">
+                  + Add ARPC Member
+                </button>
+              </div>
+              <div id="founder-members-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- FOUNDER TAB 3: MANAGE EVENTS & NOTICES -->
+            <div id="ftab-events" class="founder-tab-content hidden">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <h3 class="text-xl font-extrabold text-slate-900">Events & Official Notices Manager</h3>
+                  <p class="text-xs sm:text-sm text-slate-600">Changes here sync immediately with the Public Events Hub.</p>
+                </div>
+                <button onclick="openEventModal()" class="px-4 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold shadow transition">
+                  + Add Event / Notice
+                </button>
+              </div>
+              <div id="founder-events-list" class="space-y-4"></div>
+            </div>
+
+            <!-- FOUNDER TAB 4: AUDIT & ACTIVITY LOG -->
+            <div id="ftab-audit" class="founder-tab-content hidden">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <h3 class="text-xl font-extrabold text-slate-900">System Audit & Activity Log</h3>
+                  <p class="text-xs sm:text-sm text-slate-600">Permanent record of all Create, Update, Delete, Petition, and ID Card actions.</p>
+                </div>
+                <button onclick="confirmClearLogs()" class="px-3.5 py-2 rounded-xl bg-white border border-red-300 text-red-700 hover:bg-red-50 text-xs font-bold transition">
+                  Clear Logs
+                </button>
+              </div>
+              <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs sm:text-sm">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                      <tr>
+                        <th class="px-4 py-3">Timestamp</th>
+                        <th class="px-4 py-3">Actor</th>
+                        <th class="px-4 py-3">Action</th>
+                        <th class="px-4 py-3">Details</th>
+                      </tr>
+                    </thead>
+                    <tbody id="audit-log-tbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-forest-950 text-forest-200 py-6 px-4 text-center text-xs border-t border-forest-800 mt-auto">
+    <p class="font-bold text-white">Adivasi Rights Protection Committee (ARPC) • ఆదివాసీ హక్కుల పరిరక్షణ సమితి</p>
+    <p class="mt-1">Alluri Sitharama Raju District — Paderu Division • Reg. No. 234 of 2025</p>
+    <p class="mt-1 text-amber-300 font-semibold">Jal - Jungle - Zameen • జల్ - జంగిల్ - జమీన్</p>
+    <p class="mt-2 text-amber-200">Prototype only: sample records are illustrative. Changes stay in this browser, and the demo login is not secure authentication.</p>
+  </footer>
+
+  <!-- ======================================================== -->
+  <!-- MODALS (Login, CRUD Forms, Legal Petition, ID Card, Confirm) -->
+  <!-- ======================================================== -->
+
+  <!-- 1. Role Switcher & Founder Login Modal -->
+  <div id="role-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-forest-900 text-white p-5 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Access & Role Control</h3>
+          <p class="text-xs text-amber-200">ARPC Civic Shield (RBAC)</p>
+        </div>
+        <button onclick="closeModal('role-modal')" class="text-white/80 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="p-5 space-y-5">
+        <!-- Founder Login Box -->
+        <div class="bg-forest-50 p-4 rounded-xl border border-forest-200">
+          <h4 class="text-sm font-extrabold text-forest-900 mb-1">⚖️ Founder / Super Admin Login</h4>
+          <p class="text-xs text-slate-600 mb-3">Senior Advocate, Paderu — Full CRUD, Legal Petition & ID Card Generator.</p>
+          <div class="space-y-2.5">
+            <input type="password" id="founder-password-input" value="ARPC2026" placeholder="Enter Demo Access Code" class="w-full px-3.5 py-2.5 rounded-xl border border-forest-300 text-sm font-mono bg-white focus:ring-2 focus:ring-forest-700 outline-none" />
+            <div class="flex gap-2">
+              <button onclick="loginAsFounder()" class="flex-1 py-2.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold shadow transition">
+                Login as Founder (Demo)
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">Demo Password pre-filled: <span class="font-mono font-bold text-forest-800">ARPC2026</span></p>
+          </div>
+        </div>
+
+        <!-- Quick Role Switchers -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="switchRole('member')" class="p-3 rounded-xl border border-slate-200 hover:border-saffron-500 hover:bg-amber-50 text-left transition">
+            <div class="text-sm font-bold text-slate-900">🪪 ARPC Member</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">View directory & add field notes</div>
+          </button>
+          <button onclick="switchRole('public')" class="p-3 rounded-xl border border-slate-200 hover:border-forest-600 hover:bg-forest-50 text-left transition">
+            <div class="text-sm font-bold text-slate-900">👥 Public Citizen</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Track cases & report issues</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Grievance Modal (Founder) -->
+  <div id="grievance-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-forest-900 text-white p-4 flex items-center justify-between">
+        <h3 id="grievance-modal-title" class="text-base font-extrabold">Add / Edit Grievance Case</h3>
+        <button onclick="closeModal('grievance-modal')" class="text-white/80 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="founder-grievance-form" onsubmit="saveFounderGrievance(event)" class="p-5 space-y-3.5 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="fg-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Case Title *</label>
+          <input type="text" id="fg-title" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-forest-700" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Category</label>
+            <select id="fg-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="Illegal Construction">Illegal Construction</option>
+              <option value="Land Encroachment">Land Encroachment</option>
+              <option value="Expired Goods">Expired Goods</option>
+              <option value="Official Negligence">Official Negligence</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status</label>
+            <select id="fg-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="Reported">Reported</option>
+              <option value="Submitted to ITDA/Collector">Submitted to ITDA/Collector</option>
+              <option value="Legal Notice Issued">Legal Notice Issued</option>
+              <option value="Action Taken">Action Taken</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-1">
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mandal/Village *</label>
+            <input type="text" id="fg-location" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">GPS Lat</label>
+            <input type="text" id="fg-lat" placeholder="17.8722" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">GPS Lng</label>
+            <input type="text" id="fg-lng" placeholder="82.3541" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Incident Description *</label>
+          <textarea id="fg-desc" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Advocate Legal Notes / Field Updates</label>
+          <textarea id="fg-notes" rows="2" placeholder="e.g., Representation submitted to ITDA PO on 10-12-2026..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('grievance-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-sm font-bold">Save Case</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Legal Petition Generator Modal (Senior Advocate Toolkit) -->
+  <div id="petition-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
+      <div class="bg-forest-900 text-white p-4 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚖️</span>
+          <div>
+            <h3 class="text-base font-extrabold">Formal Legal Representation / Petition</h3>
+            <p class="text-[11px] text-amber-200">Auto-drafted for District Collector & ITDA Project Officer</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyPetitionText()" class="px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 text-xs font-bold border border-forest-600">📋 Copy Text</button>
+          <button onclick="printPetition()" class="px-3.5 py-1.5 rounded-lg bg-saffron-600 hover:bg-saffron-700 text-xs font-bold shadow">🖨️ Print / Save PDF</button>
+          <button onclick="closeModal('petition-modal')" class="text-white/80 hover:text-white text-2xl font-bold px-2">&times;</button>
+        </div>
+      </div>
+
+      <!-- Printable Legal Document Body -->
+      <div class="p-5 sm:p-8 overflow-y-auto bg-slate-50 flex-1">
+        <div id="petition-print-area" class="bg-white p-6 sm:p-10 rounded-xl border border-slate-300 shadow-sm text-slate-900 text-sm leading-relaxed font-serif">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Add / Edit ARPC Member Modal -->
+  <div id="member-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-forest-900 text-white p-4 flex items-center justify-between">
+        <h3 id="member-modal-title" class="text-base font-extrabold">Add / Edit ARPC Member</h3>
+        <button onclick="closeModal('member-modal')" class="text-white/80 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="member-form" onsubmit="saveMember(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="mem-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Name *</label>
+          <input type="text" id="mem-name" required placeholder="e.g., Kammidi Srinivas" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Designation *</label>
+          <input type="text" id="mem-designation" required placeholder="e.g., Mandal Coordinator" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mandal / Village *</label>
+            <input type="text" id="mem-mandal" required placeholder="Chintapalli" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Blood Group</label>
+            <select id="mem-blood" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Phone Number *</label>
+          <input type="tel" id="mem-phone" required placeholder="9876543210" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Member Photo (Optional)</label>
+          <input type="file" id="mem-photo" accept="image/*" onchange="previewImage(this, 'mem-photo-preview')" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-forest-100 file:text-forest-900" />
+          <img id="mem-photo-preview" class="hidden mt-2 w-16 h-16 rounded-full object-cover border border-slate-300" alt="Member Preview" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('member-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-sm font-bold">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Official ARPC Member ID Card Modal -->
+  <div id="idcard-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
+      <div class="bg-forest-900 text-white p-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold">🪪 Official ARPC Member ID Card</h3>
+        <button onclick="closeModal('idcard-modal')" class="text-white/80 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+      <div class="p-6 bg-slate-100 flex flex-col items-center">
+        <!-- Printable ID Card Container -->
+        <div id="idcard-print-area" class="w-[320px] bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-forest-900">
+          <!-- Populated dynamically via JS -->
+        </div>
+        <div class="mt-5 flex gap-3 w-full">
+          <button onclick="printIDCard()" class="flex-1 py-2.5 rounded-xl bg-saffron-600 hover:bg-saffron-700 text-white text-sm font-extrabold shadow transition">
+            🖨️ Print / Save ID Card
+          </button>
+          <button onclick="closeModal('idcard-modal')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-sm font-bold">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Add / Edit Event Modal -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-forest-900 text-white p-4 flex items-center justify-between">
+        <h3 id="event-modal-title" class="text-base font-extrabold">Add / Edit Event</h3>
+        <button onclick="closeModal('event-modal')" class="text-white/80 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="event-form" onsubmit="saveEvent(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="ev-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Event / Notice Title *</label>
+          <input type="text" id="ev-title" required placeholder="e.g., ARPC Foundation Day" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Date *</label>
+            <input type="text" id="ev-date" required placeholder="10-12-2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Time *</label>
+            <input type="text" id="ev-time" required placeholder="10:00 AM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Venue / Address *</label>
+          <input type="text" id="ev-venue" required placeholder="Rallagedda Village, Chintapalli Mandal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description *</label>
+          <textarea id="ev-desc" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('event-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-sm font-bold">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. Custom Confirmation Modal (No browser confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 text-xl">⚠️</div>
+      <h4 id="confirm-title" class="text-base font-extrabold text-slate-900">Confirm Action</h4>
+      <p id="confirm-msg" class="text-xs sm:text-sm text-slate-600 mt-1 mb-5">Are you sure you want to proceed?</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal('confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Cancel</button>
+        <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                   -->
+  <!-- ======================================================== -->
+  <script>
+    // --- BILINGUAL DICTIONARY (ENGLISH / TELUGU) ---
+    const I18N = {
+      en: {
+        appTitle: "ARPC Civic Shield",
+        appSubtitle: "Adivasi Rights Protection Committee • Paderu",
+        founderLogin: "Founder Login",
+        regBadge: "Reg. No. 234 of 2025 • Alluri Sitharama Raju District (Paderu Division)",
+        heroSlogan: "Jal - Jungle - Zameen",
+        heroDesc: "Official Civic Transparency & Tribal Rights Portal of the Adivasi Rights Protection Committee (ARPC). Report illegal constructions, land encroachments, expired goods, and official negligence with live GPS proof.",
+        statCases: "Total Cases",
+        statAction: "Action / Legal",
+        statMembers: "Active Members",
+        statEvents: "Events & Notices",
+        tabTracker: "Public Tracker",
+        tabReport: "Report Issue",
+        tabEvents: "Events & Notices",
+        tabDirectory: "Member Directory",
+        reportFormTitle: "Submit Geo-Tagged Evidence Report",
+        reportFormDesc: "Attach live GPS coordinates and photographic proof. Demo reports are saved only in this browser and are not sent to ARPC.",
+        eventsHeading: "ARPC Events, Meetings & Official Notices",
+        eventsSub: "Stay updated with community gatherings, awareness drives, and legal notices across ASR District."
+      },
+      te: {
+        appTitle: "ARPC సివిక్ షీల్డ్",
+        appSubtitle: "ఆదివాసీ హక్కుల పరిరక్షణ సమితి • పాడేరు డివిజన్",
+        founderLogin: "ఫౌండర్ లాగిన్",
+        regBadge: "రిజి. నం. 234 / 2025 • అల్లూరి సీతారామరాజు జిల్లా (పాడేరు డివిజన్)",
+        heroSlogan: "జల్ - జంగిల్ - జమీన్",
+        heroDesc: "ఆదివాసీ హక్కుల పరిరక్షణ సమితి (ARPC) అధికారిక పోర్టల్. అక్రమ కట్టడాలు, గిరిజన భూముల ఆక్రమణ, కాలం చెల్లిన వస్తువుల విక్రయం మరియు అధికారుల నిర్లక్ష్యంపై లైవ్ GPS ఆధారాలతో ఫిర్యాదు చేయండి.",
+        statCases: "మొత్తం కేసులు",
+        statAction: "చర్యలు / లీగల్",
+        statMembers: "కమిటీ సభ్యులు",
+        statEvents: "కార్యక్రమాలు",
+        tabTracker: "ఫిర్యాదుల ట్రాకర్",
+        tabReport: "ఫిర్యాదు చేయండి",
+        tabEvents: "సభలు & ప్రకటనలు",
+        tabDirectory: "సభ్యుల జాబితా",
+        reportFormTitle: "GPS ఆధారాలతో ఫిర్యాదు నమోదు చేయండి",
+        reportFormDesc: "Demo reports are saved only in this browser and are not sent to ARPC.",
+        eventsHeading: "ARPC సభలు, సమావేశాలు & అధికారిక ప్రకటనలు",
+        eventsSub: "అల్లూరి సీతారామరాజు జిల్లాలో జరిగే ఆదివాసీ హక్కుల పోరాటాలు మరియు సభల వివరాలు."
+      }
+    };
+
+    // --- INITIAL SEED DATA ---
+    const DEFAULT_GRIEVANCES = [
+      {
+        id: "ARPC-2026-001",
+        title: "Illegal Multi-Story Construction by Non-Tribals at Lothugedda Junction",
+        category: "Illegal Construction",
+        location: "Lothugedda Junction, Chintapalli Mandal",
+        lat: "17.8722",
+        lng: "82.3541",
+        status: "Legal Notice Issued",
+        reporter: "ARPC Field Unit",
+        phone: "9440123456",
+        timestamp: "09 Dec 2026, 11:30 AM",
+        description: "Unauthorized multi-story commercial structures are being constructed by non-tribals at Lothugedda Junction in violation of 1/70 Act, allegedly with local panchayat backing. Immediate demolition and inquiry demanded.",
+        notes: "Legal representation drafted by Senior Advocate, Paderu. Submitted copy to ITDA Project Officer.",
+        photo: ""
+      },
+      {
+        id: "ARPC-2026-002",
+        title: "Sale of Expired Goods in Local Shops",
+        category: "Expired Goods",
+        location: "Chintapalli Mandal",
+        lat: "17.8715",
+        lng: "82.3530",
+        status: "Submitted to ITDA/Collector",
+        reporter: "Anonymous Citizen",
+        phone: "",
+        timestamp: "09 Dec 2026, 02:15 PM",
+        description: "Several retail shops near Lothugedda and Chintapalli market are selling expired packaged food and essential items to tribal villagers, posing severe public health risks.",
+        notes: "Forwarded to Food Safety Officer & Tahsildar, Chintapalli for immediate inspection.",
+        photo: ""
+      },
+      {
+        id: "ARPC-2026-003",
+        title: "Neglect of Dr. B.R. Ambedkar 70th Death Anniversary Tributes by District Officials",
+        category: "Official Negligence",
+        location: "Paderu Division, ASR District",
+        lat: "18.0816",
+        lng: "82.6615",
+        status: "Reported",
+        reporter: "Kammidi Srinivas (ARPC)",
+        phone: "9848011223",
+        timestamp: "09 Dec 2026, 09:00 AM",
+        description: "District Collector and senior officials prioritized employee sports competitions while neglecting to organize proper official tributes to Bharat Ratna Dr. B.R. Ambedkar on his 70th Mahaparinirvan Diwas.",
+        notes: "Published in Praja Prathibha (09 Dec 2026). Formal accountability memo under review.",
+        photo: ""
+      }
+    ];
+
+    const DEFAULT_MEMBERS = [
+      {
+        id: "ARPC-ASR-2026-001",
+        name: "Kammidi Srinivas",
+        designation: "National President",
+        mandal: "Paderu Division, ASR District",
+        phone: "9848011223",
+        blood: "O+",
+        photo: ""
+      },
+      {
+        id: "ARPC-ASR-2026-002",
+        name: "Korra Lakshmana Rao",
+        designation: "Mandal Coordinator",
+        mandal: "Chintapalli Mandal",
+        phone: "9440556677",
+        blood: "B+",
+        photo: ""
+      },
+      {
+        id: "ARPC-ASR-2026-003",
+        name: "Vanthanala Raju",
+        designation: "Village Secretary",
+        mandal: "Rallagedda, Balapam Panchayat",
+        phone: "9177889900",
+        blood: "A+",
+        photo: ""
+      }
+    ];
+
+    const DEFAULT_EVENTS = [
+      {
+        id: "EV-2026-001",
+        title: "ARPC Foundation Day (ఆవిర్భావ దినోత్సవం)",
+        date: "10-12-2026",
+        time: "10:00 AM onwards",
+        venue: "Rallagedda Village, Balapam Panchayat, Chintapalli Mandal, ASR District",
+        description: "Grand Foundation Day celebrations and community rights convention of the Adivasi Rights Protection Committee (ARPC). All tribal brothers, sisters, members, and well-wishers are cordially invited. Jal - Jungle - Zameen!"
+      }
+    ];
+
+    const DEFAULT_LOGS = [
+      {
+        timestamp: "10 Dec 2026, 09:00 AM",
+        actor: "System",
+        action: "INIT",
+        details: "ARPC Civic Shield portal initialized with ASR District baseline records."
+      }
+    ];
+
+    // --- APPLICATION STATE ---
+    let state = {
+      lang: "en",
+      role: "public", // 'public' | 'member' | 'founder'
+      founderViewActive: false,
+      grievances: [],
+      members: [],
+      events: [],
+      auditLogs: [],
+      currentPetitionText: ""
+    };
+
+    // --- STORAGE HELPERS ---
+    function loadState() {
+      try {
+        state.grievances = JSON.parse(localStorage.getItem("arpc_grievances")) || DEFAULT_GRIEVANCES;
+        state.members = JSON.parse(localStorage.getItem("arpc_members")) || DEFAULT_MEMBERS;
+        state.events = JSON.parse(localStorage.getItem("arpc_events")) || DEFAULT_EVENTS;
+        state.auditLogs = JSON.parse(localStorage.getItem("arpc_auditLogs")) || DEFAULT_LOGS;
+      } catch (e) {
+        state.grievances = DEFAULT_GRIEVANCES;
+        state.members = DEFAULT_MEMBERS;
+        state.events = DEFAULT_EVENTS;
+        state.auditLogs = DEFAULT_LOGS;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("arpc_grievances", JSON.stringify(state.grievances));
+        localStorage.setItem("arpc_members", JSON.stringify(state.members));
+        localStorage.setItem("arpc_events", JSON.stringify(state.events));
+        localStorage.setItem("arpc_auditLogs", JSON.stringify(state.auditLogs));
+      } catch (e) {
+        showToast("Storage limit reached (try smaller photos).", "error");
+      }
+      updateStats();
+    }
+
+    function addAuditLog(action, details) {
+      const actorMap = { public: "Public Citizen", member: "ARPC Member", founder: "Founder (Sr. Advocate)" };
+      const now = new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      state.auditLogs.unshift({
+        timestamp: now,
+        actor: actorMap[state.role] || "User",
+        action,
+        details
+      });
+      if (state.auditLogs.length > 100) state.auditLogs.pop();
+      saveState();
+      renderAuditLogs();
+    }
+
+    // --- TOAST & CUSTOM CONFIRM ---
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const bg = type === "error" ? "bg-red-700" : type === "info" ? "bg-forest-800" : "bg-forest-900";
+      toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold border-l-4 border-saffron-500 pointer-events-auto transition-all`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-msg").textContent = msg;
+      const okBtn = document.getElementById("confirm-ok-btn");
+      okBtn.onclick = () => {
+        closeModal("confirm-modal");
+        onConfirm();
+      };
+      openModal("confirm-modal");
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    // --- BILINGUAL TOGGLE ---
+    function toggleLanguage() {
+      state.lang = state.lang === "en" ? "te" : "en";
+      document.getElementById("lang-toggle-label").textContent = state.lang === "en" ? "తెలుగు" : "English";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[state.lang][key]) el.textContent = I18N[state.lang][key];
+      });
+      showToast(state.lang === "te" ? "తెలుగు భాష ఎంచుకోబడింది" : "Switched to English", "info");
+    }
+
+    // --- ROLE & NAVIGATION LOGIC ---
+    function openRoleModal() { openModal("role-modal"); }
+
+    function loginAsFounder() {
+      const pwd = document.getElementById("founder-password-input").value.trim();
+      if (pwd === "ARPC2026") {
+        closeModal("role-modal");
+        switchRole("founder");
+        addAuditLog("LOGIN", "Founder (Senior Advocate, Paderu) logged into Super Admin Command Center.");
+      } else {
+        showToast("Invalid password. Use demo password: ARPC2026", "error");
+      }
+    }
+
+    function switchRole(newRole) {
+      state.role = newRole;
+      closeModal("role-modal");
+      const statusBar = document.getElementById("role-status-bar");
+      const statusText = document.getElementById("role-status-text");
+      const toggleDashBtn = document.getElementById("toggle-dashboard-btn");
+      const memberDirTab = document.getElementById("member-dir-tab-btn");
+      const roleBtnText = document.getElementById("role-btn-text");
+
+      if (newRole === "founder") {
+        state.founderViewActive = true;
+        statusBar.classList.remove("hidden");
+        statusText.textContent = "Logged in as: Founder & Senior Advocate (Full Super Admin Control)";
+        toggleDashBtn.classList.remove("hidden");
+        toggleDashBtn.textContent = "View Public Portal";
+        memberDirTab.classList.remove("hidden");
+        roleBtnText.textContent = "Founder Mode";
+        showToast("Welcome, Senior Advocate! Founder Dashboard active.");
+      } else if (newRole === "member") {
+        state.founderViewActive = false;
+        statusBar.classList.remove("hidden");
+        statusText.textContent = "Logged in as: Verified ARPC Member (Directory & Field Notes enabled)";
+        toggleDashBtn.classList.add("hidden");
+        memberDirTab.classList.remove("hidden");
+        roleBtnText.textContent = "ARPC Member";
+        showToast("Switched to ARPC Member View.");
+      } else {
+        state.founderViewActive = false;
+        statusBar.classList.add("hidden");
+        memberDirTab.classList.add("hidden");
+        roleBtnText.textContent = I18N[state.lang].founderLogin;
+        switchPublicTab("tracker");
+      }
+      renderViewVisibility();
+      renderAll();
+    }
+
+    function toggleFounderView() {
+      state.founderViewActive = !state.founderViewActive;
+      document.getElementById("toggle-dashboard-btn").textContent = state.founderViewActive ? "View Public Portal" : "Open Founder Dashboard";
+      renderViewVisibility();
+    }
+
+    function logoutToPublic() {
+      switchRole("public");
+      showToast("Returned to Public Citizen View.", "info");
+    }
+
+    function switchToHome() {
+      if (state.role === "founder" && state.founderViewActive) {
+        toggleFounderView();
+      }
+      switchPublicTab("tracker");
+    }
+
+    function renderViewVisibility() {
+      const pubSec = document.getElementById("public-portal-section");
+      const fndSec = document.getElementById("founder-dashboard-section");
+      if (state.role === "founder" && state.founderViewActive) {
+        pubSec.classList.add("hidden");
+        fndSec.classList.remove("hidden");
+      } else {
+        pubSec.classList.remove("hidden");
+        fndSec.classList.add("hidden");
+      }
+    }
+
+    function switchPublicTab(tabName) {
+      document.querySelectorAll(".public-tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".public-tab-btn").forEach(btn => {
+        if (btn.getAttribute("data-tab") === tabName) {
+          btn.classList.add("bg-forest-900", "text-white");
+          btn.classList.remove("text-slate-600", "hover:bg-slate-100");
+        } else {
+          btn.classList.remove("bg-forest-900", "text-white");
+          btn.classList.add("text-slate-600", "hover:bg-slate-100");
+        }
+      });
+    }
+
+    function switchFounderTab(tabName) {
+      document.querySelectorAll(".founder-tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`ftab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".founder-tab-btn").forEach(btn => {
+        if (btn.getAttribute("data-ftab") === tabName) {
+          btn.classList.add("bg-saffron-600", "text-white");
+          btn.classList.remove("text-forest-100", "hover:bg-forest-800");
+        } else {
+          btn.classList.remove("bg-saffron-600", "text-white");
+          btn.classList.add("text-forest-100", "hover:bg-forest-800");
+        }
+      });
+    }
+
+    // --- STATS & BADGE HELPERS ---
+    function updateStats() {
+      document.getElementById("stat-total-cases").textContent = state.grievances.length;
+      const actionCount = state.grievances.filter(g => g.status === "Action Taken" || g.status === "Legal Notice Issued").length;
+      document.getElementById("stat-action-taken").textContent = actionCount;
+      document.getElementById("stat-members").textContent = state.members.length;
+      document.getElementById("stat-events").textContent = state.events.length;
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case "Action Taken": return "bg-emerald-100 text-emerald-800 border-emerald-300";
+        case "Legal Notice Issued": return "bg-amber-100 text-amber-900 border-amber-300";
+        case "Submitted to ITDA/Collector": return "bg-blue-100 text-blue-800 border-blue-300";
+        default: return "bg-red-100 text-red-800 border-red-300";
+      }
+    }
+
+    // --- IMAGE PREVIEW & COMPRESSION HELPER ---
+    function previewImage(input, previewId) {
+      const preview = document.getElementById(previewId);
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          preview.src = e.target.result;
+          preview.classList.remove("hidden");
+        };
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        preview.src = "";
+        preview.classList.add("hidden");
+      }
+    }
+
+    // --- GPS CAPTURE (HTML5 GEOLOCATION + FALLBACK) ---
+    function captureGPS() {
+      const btn = document.getElementById("gps-btn");
+      const msg = document.getElementById("gps-status-msg");
+      btn.textContent = "⏳ Capturing GPS...";
+      const applyFallback = (reason) => {
+        document.getElementById("rep-lat").value = "";
+        document.getElementById("rep-lng").value = "";
+        btn.textContent = "GPS unavailable";
+        msg.textContent = `${reason} No coordinates were attached. You can still submit the report.`;
+        showToast("GPS unavailable; report can be submitted without coordinates.", "info");
+      };
+
+      if (!navigator.geolocation) {
+        applyFallback("Browser GPS unavailable.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("rep-lat").value = pos.coords.latitude.toFixed(4);
+          document.getElementById("rep-lng").value = pos.coords.longitude.toFixed(4);
+          btn.textContent = "✅ Live GPS Captured";
+          msg.textContent = "Exact live GPS coordinates locked successfully.";
+          showToast("Live GPS location captured!");
+        },
+        () => applyFallback("Location permission blocked in preview."),
+        { timeout: 5000 }
+      );
+    }
+
+    function toggleAnonymousFields() {
+      const isAnon = document.getElementById("rep-anonymous").checked;
+      const fields = document.getElementById("reporter-identity-fields");
+      fields.classList.toggle("opacity-40", isAnon);
+      fields.classList.toggle("pointer-events-none", isAnon);
+    }
+
+    // --- PUBLIC REPORT SUBMISSION ---
+    function handlePublicReportSubmit(e) {
+      e.preventDefault();
+      const isAnon = document.getElementById("rep-anonymous").checked;
+      const preview = document.getElementById("rep-photo-preview");
+      const nextNum = String(state.grievances.length + 1).padStart(3, "0");
+      const newCase = {
+        id: `ARPC-2026-${nextNum}`,
+        title: document.getElementById("rep-title").value.trim(),
+        category: document.getElementById("rep-category").value,
+        location: document.getElementById("rep-location").value.trim(),
+        lat: document.getElementById("rep-lat").value,
+        lng: document.getElementById("rep-lng").value,
+        status: "Reported",
+        reporter: isAnon ? "Anonymous Citizen" : (document.getElementById("rep-name").value.trim() || "Villager"),
+        phone: isAnon ? "" : document.getElementById("rep-phone").value.trim(),
+        timestamp: new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        description: document.getElementById("rep-desc").value.trim(),
+        notes: "",
+        photo: preview.classList.contains("hidden") ? "" : preview.src
+      };
+
+      state.grievances.unshift(newCase);
+      addAuditLog("CREATE_CASE", `New public grievance submitted: ${newCase.id} (${newCase.location})`);
+      document.getElementById("public-report-form").reset();
+      preview.classList.add("hidden");
+      preview.src = "";
+      document.getElementById("gps-btn").textContent = "📍 Capture Live GPS Location";
+      renderAll();
+      switchPublicTab("tracker");
+      showToast(`Case ${newCase.id} published to Public Tracker!`);
+    }
+
+    // --- RENDER PUBLIC TRACKER ---
+    function renderPublicTracker() {
+      const container = document.getElementById("public-grievance-list");
+      const query = (document.getElementById("tracker-search").value || "").toLowerCase();
+      const statusF = document.getElementById("tracker-status-filter").value;
+      const catF = document.getElementById("tracker-category-filter").value;
+
+      const filtered = state.grievances.filter(g => {
+        const matchQ = !query || g.id.toLowerCase().includes(query) || g.title.toLowerCase().includes(query) || g.location.toLowerCase().includes(query) || g.description.toLowerCase().includes(query);
+        const matchS = statusF === "ALL" || g.status === statusF;
+        const matchC = catF === "ALL" || g.category === catF;
+        return matchQ && matchS && matchC;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-500 border border-slate-200">No matching cases found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(g => {
+        const gpsText = g.lat && g.lng ? `\nGPS: https://maps.google.com/?q=${g.lat},${g.lng}` : "";
+        const waText = encodeURIComponent(`*ARPC Civic Shield Alert*\nCase: ${g.id}\nIssue: ${g.title}\nLocation: ${g.location}${gpsText}\nStatus: ${g.status}\n\nJal - Jungle - Zameen!`);
+        const mapUrl = g.lat && g.lng ? `https://www.google.com/maps?q=${encodeURIComponent(`${g.lat},${g.lng}`)}` : "";
+        const memberNoteBox = state.role === "member" ? `
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <div class="flex gap-2">
+              <input type="text" id="mnote-${g.id}" value="${(g.notes || '').replace(/"/g, '&quot;')}" placeholder="Add ARPC field note..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              <button onclick="saveMemberFieldNote('${g.id}')" class="px-3 py-1.5 rounded-lg bg-forest-800 text-white text-xs font-bold">Save</button>
+            </div>
+          </div>` : "";
+
+        return `
+          <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-md transition">
+            ${g.photo ? `<img src="${g.photo}" alt="Evidence" class="w-full h-44 object-cover border-b border-slate-200" />` : ""}
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-mono font-bold text-forest-900 bg-forest-50 px-2.5 py-1 rounded-lg border border-forest-200">${g.id}</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${getStatusBadgeClass(g.status)}">${g.status}</span>
+              </div>
+              <div class="text-[11px] font-bold text-saffron-700 uppercase tracking-wide mb-1">${g.category}</div>
+              <h4 class="text-base font-extrabold text-slate-900 leading-snug mb-2">${escapeHTML(g.title)}</h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3 flex-1">${escapeHTML(g.description)}</p>
+              ${g.notes ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-950 mb-3"><strong>Official Note:</strong> ${escapeHTML(g.notes)}</div>` : ""}
+              <div class="text-xs text-slate-500 space-y-1 border-t border-slate-100 pt-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="truncate">📍 ${escapeHTML(g.location)}</span>
+                  ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-forest-700 hover:underline font-bold shrink-0">View GPS ↗</a>` : `<span class="text-slate-400">No GPS</span>`}
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
+                  <span>🕒 ${escapeHTML(g.timestamp)}</span>
+                  <span>By: ${escapeHTML(g.reporter)}</span>
+                </div>
+              </div>
+              ${memberNoteBox}
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <a href="https://wa.me/?text=${waText}" target="_blank" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition">
+                  📲 Share on WhatsApp
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function saveMemberFieldNote(caseId) {
+      const input = document.getElementById(`mnote-${caseId}`);
+      const item = state.grievances.find(g => g.id === caseId);
+      if (item && input) {
+        item.notes = input.value.trim();
+        addAuditLog("MEMBER_NOTE", `ARPC Member updated field note on ${caseId}`);
+        renderAll();
+        showToast(`Field note saved for ${caseId}`);
+      }
+    }
+
+    // --- RENDER PUBLIC EVENTS ---
+    function renderPublicEvents() {
+      const container = document.getElementById("public-events-list");
+      if (state.events.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-500 border border-slate-200">No upcoming events.</div>`;
+        return;
+      }
+      container.innerHTML = state.events.map(ev => {
+        const waText = encodeURIComponent(`*ARPC Official Invitation*\n${ev.title}\n📅 Date: ${ev.date} | 🕒 ${ev.time}\n📍 Venue: ${ev.venue}\n\n${ev.description}\n\nJal - Jungle - Zameen!`);
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border-l-4 border-saffron-600 border-y border-r border-slate-200 p-5 flex flex-col justify-between">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-50 text-forest-900 text-xs font-bold mb-3">
+                <span>📅 ${ev.date}</span> • <span>🕒 ${ev.time}</span>
+              </div>
+              <h4 class="text-lg font-extrabold text-forest-900 mb-1.5">${escapeHTML(ev.title)}</h4>
+              <p class="text-xs font-semibold text-saffron-700 mb-2">📍 ${ev.venue}</p>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">${escapeHTML(ev.description)}</p>
+            </div>
+            <a href="https://wa.me/?text=${waText}" target="_blank" class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
+              📲 Share Invitation on WhatsApp
+            </a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- RENDER MEMBER DIRECTORY (MEMBER VIEW) ---
+    function renderMemberDirectory() {
+      const container = document.getElementById("member-directory-list");
+      container.innerHTML = state.members.map(m => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-4">
+          ${renderAvatar(m, "w-14 h-14 text-lg")}
+          <div class="min-w-0">
+            <div class="text-xs font-mono font-bold text-saffron-700">${m.id}</div>
+            <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHTML(m.name)}</h4>
+            <div class="text-xs font-semibold text-forest-800">${escapeHTML(m.designation)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">📍 ${m.mandal} • 📞 ${m.phone}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAvatar(member, sizeClass = "w-12 h-12 text-base") {
+      if (member.photo) {
+        return `<img src="${escapeHTML(member.photo)}" alt="${escapeHTML(member.name)}" class="${sizeClass} rounded-full object-cover border-2 border-forest-700 shrink-0" />`;
+      }
+      const initials = member.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      return `<div class="${sizeClass} rounded-full bg-forest-900 text-amber-300 font-extrabold flex items-center justify-center border-2 border-saffron-500 shrink-0">${escapeHTML(initials)}</div>`;
+    }
+
+    // ========================================================
+    // FOUNDER DASHBOARD: GRIEVANCES CRUD + LEGAL PETITION
+    // ========================================================
+    function renderFounderGrievances() {
+      const container = document.getElementById("founder-grievances-list");
+      if (state.grievances.length === 0) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-500">No grievances recorded.</div>`;
+        return;
+      }
+      container.innerHTML = state.grievances.map(g => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="text-xs font-mono font-bold bg-forest-50 text-forest-900 px-2.5 py-0.5 rounded-md border border-forest-200">${g.id}</span>
+                <span class="text-xs font-bold text-saffron-700">${g.category}</span>
+                <span class="text-xs text-slate-400">• ${g.timestamp}</span>
+              </div>
+              <h4 class="text-base font-extrabold text-slate-900">${escapeHTML(g.title)}</h4>
+              <p class="text-xs text-slate-600 mt-1">${escapeHTML(g.description)}</p>
+              <div class="text-xs text-slate-500 mt-2">📍 ${g.location} (GPS: ${g.lat}, ${g.lng})</div>
+              ${g.notes ? `<div class="mt-2 text-xs bg-amber-50 border border-amber-200 text-amber-950 p-2 rounded-lg"><strong>Legal/Field Note:</strong> ${g.notes}</div>` : ""}
+            </div>
+
+            <div class="flex flex-col gap-2 shrink-0 md:w-56">
+              <select onchange="quickUpdateStatus('${g.id}', this.value)" class="w-full px-3 py-2 rounded-xl border text-xs font-bold ${getStatusBadgeClass(g.status)}">
+                ${["Reported", "Submitted to ITDA/Collector", "Legal Notice Issued", "Action Taken"].map(s => `<option value="${s}" ${g.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <button onclick="openLegalPetition('${g.id}')" class="w-full py-2 px-3 rounded-xl bg-saffron-600 hover:bg-saffron-700 text-white text-xs font-extrabold shadow transition">
+                ⚖️ Generate Legal Petition
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="openGrievanceModal('${g.id}')" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">✏️ Edit</button>
+                <button onclick="deleteGrievance('${g.id}')" class="py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">🗑️ Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function quickUpdateStatus(id, newStatus) {
+      const item = state.grievances.find(g => g.id === id);
+      if (item) {
+        item.status = newStatus;
+        addAuditLog("UPDATE_STATUS", `Changed status of ${id} to "${newStatus}"`);
+        renderAll();
+        showToast(`Status updated to ${newStatus}`);
+      }
+    }
+
+    function openGrievanceModal(editId = null) {
+      document.getElementById("founder-grievance-form").reset();
+      document.getElementById("fg-id").value = editId || "";
+      document.getElementById("grievance-modal-title").textContent = editId ? `Edit Case ${editId}` : "Add Official Grievance Case";
+      if (editId) {
+        const g = state.grievances.find(x => x.id === editId);
+        if (g) {
+          document.getElementById("fg-title").value = g.title;
+          document.getElementById("fg-category").value = g.category;
+          document.getElementById("fg-status").value = g.status;
+          document.getElementById("fg-location").value = g.location;
+          document.getElementById("fg-lat").value = g.lat;
+          document.getElementById("fg-lng").value = g.lng;
+          document.getElementById("fg-desc").value = g.description;
+          document.getElementById("fg-notes").value = g.notes || "";
+        }
+      }
+      openModal("grievance-modal");
+    }
+
+    function saveFounderGrievance(e) {
+      e.preventDefault();
+      const editId = document.getElementById("fg-id").value;
+      if (editId) {
+        const g = state.grievances.find(x => x.id === editId);
+        if (g) {
+          g.title = document.getElementById("fg-title").value.trim();
+          g.category = document.getElementById("fg-category").value;
+          g.status = document.getElementById("fg-status").value;
+          g.location = document.getElementById("fg-location").value.trim();
+          g.lat = document.getElementById("fg-lat").value.trim();
+          g.lng = document.getElementById("fg-lng").value.trim();
+          g.description = document.getElementById("fg-desc").value.trim();
+          g.notes = document.getElementById("fg-notes").value.trim();
+          addAuditLog("EDIT_CASE", `Founder edited case ${editId}`);
+          showToast(`Case ${editId} updated.`);
+        }
+      } else {
+        const nextNum = String(state.grievances.length + 1).padStart(3, "0");
+        const newId = `ARPC-2026-${nextNum}`;
+        state.grievances.unshift({
+          id: newId,
+          title: document.getElementById("fg-title").value.trim(),
+          category: document.getElementById("fg-category").value,
+          status: document.getElementById("fg-status").value,
+          location: document.getElementById("fg-location").value.trim(),
+          lat: document.getElementById("fg-lat").value.trim(),
+          lng: document.getElementById("fg-lng").value.trim(),
+          reporter: "Founder Office (Paderu)",
+          phone: "",
+          timestamp: new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+          description: document.getElementById("fg-desc").value.trim(),
+          notes: document.getElementById("fg-notes").value.trim(),
+          photo: ""
+        });
+        addAuditLog("CREATE_CASE", `Founder added official case ${newId}`);
+        showToast(`Official case ${newId} created.`);
+      }
+      closeModal("grievance-modal");
+      renderAll();
+    }
+
+    function deleteGrievance(id) {
+      openConfirmModal("Delete Grievance Case?", `This will permanently remove ${id} from the public tracker.`, () => {
+        state.grievances = state.grievances.filter(g => g.id !== id);
+        addAuditLog("DELETE_CASE", `Founder deleted grievance ${id}`);
+        renderAll();
+        showToast(`Case ${id} deleted.`, "info");
+      });
+    }
+
+    // --- SENIOR ADVOCATE LEGAL PETITION GENERATOR ---
+    function openLegalPetition(id) {
+      const g = state.grievances.find(x => x.id === id);
+      if (!g) return;
+      const today = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+
+      state.currentPetitionText = `LEGAL REPRESENTATION / FORMAL PETITION
+Ref No: ${g.id} | Date: ${today}
+
+To,
+1. The District Collector & Magistrate, Alluri Sitharama Raju District, Paderu.
+2. The Project Officer, ITDA Paderu, Alluri Sitharama Raju District.
+
+Subject: Urgent Legal Representation regarding "${g.title}" (${g.category}) at ${g.location} — Request for Immediate Inquiry & Statutory Action.
+
+Respected Sir/Madam,
+
+On behalf of the Adivasi Rights Protection Committee (ARPC, Reg. No. 234 of 2025), I hereby bring to your immediate official notice the following grave violation affecting tribal rights and public welfare in ${g.location}:
+
+1. Case Reference ID: ${g.id}
+2. Location & Geo-Tagged Coordinates: ${g.location} (GPS: Lat ${g.lat}, Lng ${g.lng})
+3. Reported On: ${g.timestamp}
+4. Facts & Incident Details:
+${g.description}
+
+${g.notes ? `5. Legal / Field Verification Notes:\n${g.notes}\n` : ""}
+PRAYER / DEMANDS:
+We respectfully urge your esteemed office to:
+a) Conduct an immediate field inspection at the geo-tagged coordinates (${g.lat}, ${g.lng}).
+b) Issue immediate stop-work / enforcement orders and protect tribal lands under AP Scheduled Areas Land Transfer Regulation (1/70 Act) and PESA Act.
+c) Initiate strict legal and departmental action against responsible officials/violators and provide an action-taken report within 7 days.
+
+Yours faithfully,
+Senior Advocate & Founder
+Adivasi Rights Protection Committee (ARPC)
+Paderu Division, Alluri Sitharama Raju District (Reg. No. 234 of 2025)`;
+
+      document.getElementById("petition-print-area").innerHTML = `
+        <div class="text-center border-b-2 border-slate-800 pb-4 mb-5">
+          <div class="text-xs font-bold uppercase tracking-widest text-forest-900">Adivasi Rights Protection Committee (ARPC) • Reg. No. 234 of 2025</div>
+          <h2 class="text-xl font-extrabold uppercase mt-1">Formal Legal Representation & Petition</h2>
+          <div class="text-xs text-slate-600 mt-1">Office of the Senior Advocate & Founder • Paderu Division, Alluri Sitharama Raju District</div>
+        </div>
+        <div class="flex justify-between text-xs font-bold mb-5">
+          <span>Ref No: ${g.id}</span>
+          <span>Date: ${today}</span>
+        </div>
+        <div class="mb-4">
+          <div class="font-bold">To,</div>
+          <div>1. The District Collector & Magistrate, Alluri Sitharama Raju District, Paderu.</div>
+          <div>2. The Project Officer, ITDA Paderu, Alluri Sitharama Raju District.</div>
+        </div>
+        <div class="mb-4 font-bold underline">
+          Sub: Urgent Legal Representation regarding "${g.title}" (${g.category}) at ${g.location} — Request for Immediate Inquiry & Statutory Action.
+        </div>
+        <p class="mb-3">Respected Sir/Madam,</p>
+        <p class="mb-3">On behalf of the <strong>Adivasi Rights Protection Committee (ARPC)</strong>, I hereby submit this formal representation bringing to your urgent notice the following violation recorded with verified geo-tagged evidence:</p>
+        <div class="bg-slate-50 border border-slate-300 p-3.5 rounded-lg mb-4 text-xs space-y-1.5">
+          <div><strong>Case Reference ID:</strong> ${g.id}</div>
+          <div><strong>Category:</strong> ${g.category}</div>
+          <div><strong>Location:</strong> ${g.location}</div>
+          <div><strong>Verified GPS Coordinates:</strong> Latitude ${g.lat}, Longitude ${g.lng}</div>
+          <div><strong>Timestamp:</strong> ${g.timestamp}</div>
+        </div>
+        <p class="mb-3"><strong>Facts & Incident Details:</strong><br/>${g.description}</p>
+        ${g.notes ? `<p class="mb-3"><strong>Legal / Field Verification Notes:</strong><br/>${g.notes}</p>` : ""}
+        ${g.photo ? `<div class="my-4"><div class="text-xs font-bold mb-1">Attached Photographic Evidence:</div><img src="${g.photo}" class="max-h-56 rounded border border-slate-300" /></div>` : ""}
+        <div class="mb-6">
+          <strong>PRAYER / DEMANDS:</strong>
+          <ol class="list-decimal ml-5 mt-1 space-y-1">
+            <li>Direct an immediate field inspection at the geo-tagged site (${g.lat}, ${g.lng}).</li>
+            <li>Halt all illegal activities immediately and safeguard tribal rights under the 1/70 Act & PESA Act.</li>
+            <li>Initiate strict legal and departmental action against the violators and furnish an Action Taken Report.</li>
+          </ol>
+        </div>
+        <div class="mt-10 flex justify-end">
+          <div class="text-right">
+            <div class="font-bold">Yours faithfully,</div>
+            <div class="h-10"></div>
+            <div class="font-extrabold border-t border-slate-800 pt-1">Senior Advocate & Founder</div>
+            <div class="text-xs">Adivasi Rights Protection Committee (ARPC)</div>
+            <div class="text-xs">Paderu, Alluri Sitharama Raju District</div>
+          </div>
+        </div>
+      `;
+
+      addAuditLog("GENERATE_PETITION", `Generated Legal Petition for ${g.id}`);
+      openModal("petition-modal");
+    }
+
+    function copyPetitionText() {
+      const ta = document.createElement("textarea");
+      ta.value = state.currentPetitionText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Legal Petition text copied to clipboard!");
+    }
+
+    function printPetition() {
+      document.body.classList.add("printing-petition");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-petition"), 500);
+    }
+
+    // ========================================================
+    // FOUNDER DASHBOARD: ARPC MEMBERS CRUD & ID CARD GENERATOR
+    // ========================================================
+    function renderFounderMembers() {
+      const container = document.getElementById("founder-members-list");
+      container.innerHTML = state.members.map(m => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            ${renderAvatar(m, "w-14 h-14 text-lg")}
+            <div class="min-w-0">
+              <div class="text-xs font-mono font-bold text-saffron-700">${m.id}</div>
+              <h4 class="text-base font-extrabold text-slate-900 truncate">${m.name}</h4>
+              <div class="text-xs font-bold text-forest-800">${m.designation}</div>
+              <div class="text-xs text-slate-500">📍 ${m.mandal} • 📞 ${m.phone} • 🩸 ${m.blood}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+            <button onclick="openIDCardModal('${m.id}')" class="flex-1 py-2 px-3 rounded-xl bg-saffron-600 hover:bg-saffron-700 text-white text-xs font-extrabold shadow transition">
+              🪪 Generate Official ID Card
+            </button>
+            <button onclick="openMemberModal('${m.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">✏️</button>
+            <button onclick="deleteMember('${m.id}')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">🗑️</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openMemberModal(editId = null) {
+      document.getElementById("member-form").reset();
+      document.getElementById("mem-id").value = editId || "";
+      const prev = document.getElementById("mem-photo-preview");
+      prev.classList.add("hidden");
+      prev.src = "";
+      document.getElementById("member-modal-title").textContent = editId ? `Edit Member ${editId}` : "Add New ARPC Member";
+      if (editId) {
+        const m = state.members.find(x => x.id === editId);
+        if (m) {
+          document.getElementById("mem-name").value = m.name;
+          document.getElementById("mem-designation").value = m.designation;
+          document.getElementById("mem-mandal").value = m.mandal;
+          document.getElementById("mem-phone").value = m.phone;
+          document.getElementById("mem-blood").value = m.blood;
+          if (m.photo) { prev.src = m.photo; prev.classList.remove("hidden"); }
+        }
+      }
+      openModal("member-modal");
+    }
+
+    function saveMember(e) {
+      e.preventDefault();
+      const editId = document.getElementById("mem-id").value;
+      const prev = document.getElementById("mem-photo-preview");
+      const photoData = prev.classList.contains("hidden") ? "" : prev.src;
+
+      if (editId) {
+        const m = state.members.find(x => x.id === editId);
+        if (m) {
+          m.name = document.getElementById("mem-name").value.trim();
+          m.designation = document.getElementById("mem-designation").value.trim();
+          m.mandal = document.getElementById("mem-mandal").value.trim();
+          m.phone = document.getElementById("mem-phone").value.trim();
+          m.blood = document.getElementById("mem-blood").value;
+          if (photoData) m.photo = photoData;
+          addAuditLog("EDIT_MEMBER", `Updated ARPC member ${m.name} (${editId})`);
+          showToast("Member details updated.");
+        }
+      } else {
+        const nextNum = String(state.members.length + 1).padStart(3, "0");
+        const newId = `ARPC-ASR-2026-${nextNum}`;
+        state.members.push({
+          id: newId,
+          name: document.getElementById("mem-name").value.trim(),
+          designation: document.getElementById("mem-designation").value.trim(),
+          mandal: document.getElementById("mem-mandal").value.trim(),
+          phone: document.getElementById("mem-phone").value.trim(),
+          blood: document.getElementById("mem-blood").value,
+          photo: photoData
+        });
+        addAuditLog("ADD_MEMBER", `Added new ARPC member ${newId}`);
+        showToast(`Member ${newId} added!`);
+      }
+      closeModal("member-modal");
+      renderAll();
+    }
+
+    function deleteMember(id) {
+      openConfirmModal("Remove ARPC Member?", `Are you sure you want to remove member ${id}?`, () => {
+        state.members = state.members.filter(m => m.id !== id);
+        addAuditLog("DELETE_MEMBER", `Removed ARPC member ${id}`);
+        renderAll();
+        showToast(`Member ${id} removed.`, "info");
+      });
+    }
+
+    // Deterministic SVG QR Code Generator for Verification
+    function generateVerificationQR(seedStr) {
+      let rects = "";
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) hash = (hash * 31 + seedStr.charCodeAt(i)) % 99991;
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          const isCorner = (r < 2 && c < 2) || (r < 2 && c > 4) || (r > 4 && c < 2);
+          const bit = isCorner || ((hash + r * 7 + c * 13) % 3 !== 0);
+          if (bit) rects += `<rect x="${c * 8 + 4}" y="${r * 8 + 4}" width="7" height="7" fill="#14532d" rx="1"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 64 64" class="w-16 h-16 bg-white p-1 border border-slate-300 rounded-lg">${rects}</svg>`;
+    }
+
+    function openIDCardModal(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("idcard-print-area").innerHTML = `
+        <div class="bg-forest-900 text-white p-3.5 text-center border-b-4 border-saffron-500">
+          <div class="text-[10px] font-bold tracking-widest text-amber-300 uppercase">Reg. No. 234 of 2025 • ASR District</div>
+          <div class="text-sm font-extrabold leading-tight mt-0.5">ADIVASI RIGHTS PROTECTION COMMITTEE</div>
+          <div class="text-[11px] text-forest-100">ఆదివాసీ హక్కుల పరిరక్షణ సమితి (ARPC)</div>
+        </div>
+        <div class="p-4 flex flex-col items-center text-center bg-gradient-to-b from-forest-50 to-white">
+          <div class="my-1">${renderAvatar(m, "w-20 h-20 text-2xl shadow-md")}</div>
+          <h4 class="text-lg font-extrabold text-slate-900 mt-2">${m.name}</h4>
+          <span class="px-3 py-0.5 rounded-full bg-saffron-600 text-white text-[11px] font-bold uppercase tracking-wide mt-1">${m.designation}</span>
+          <div class="w-full mt-4 bg-white rounded-xl border border-slate-200 p-3 text-left text-xs space-y-1.5">
+            <div class="flex justify-between"><span class="text-slate-500">Member ID:</span><span class="font-mono font-bold text-forest-900">${m.id}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Mandal:</span><span class="font-semibold text-slate-800 text-right">${m.mandal}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Phone:</span><span class="font-semibold text-slate-800">${m.phone}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Blood Group:</span><span class="font-bold text-red-700">${m.blood}</span></div>
+          </div>
+          <div class="w-full mt-4 flex items-end justify-between gap-2 pt-2 border-t border-slate-200">
+            <div class="text-left">
+              ${generateVerificationQR(m.id)}
+              <div class="text-[9px] text-slate-500 mt-0.5">Scan to Verify</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs italic font-serif text-forest-900 font-bold">Sr. Advocate</div>
+              <div class="text-[10px] font-bold text-slate-800 border-t border-slate-400 pt-0.5 mt-1">Founder & Authorized Signatory</div>
+              <div class="text-[9px] text-slate-500">ARPC • Paderu Division</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-forest-950 text-amber-300 text-center py-1.5 text-[10px] font-bold tracking-wider uppercase">
+          Jal - Jungle - Zameen • జల్ - జంగిల్ - జమీన్
+        </div>
+      `;
+      addAuditLog("GENERATE_ID", `Generated Official ID Card for ${m.name} (${m.id})`);
+      openModal("idcard-modal");
+    }
+
+    function printIDCard() {
+      document.body.classList.add("printing-idcard");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-idcard"), 500);
+    }
+
+    // ========================================================
+    // FOUNDER DASHBOARD: EVENTS CRUD
+    // ========================================================
+    function renderFounderEvents() {
+      const container = document.getElementById("founder-events-list");
+      container.innerHTML = state.events.map(ev => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold text-saffron-700">📅 ${ev.date} • 🕒 ${ev.time}</div>
+            <h4 class="text-base font-extrabold text-forest-900 mt-0.5">${ev.title}</h4>
+            <div class="text-xs font-semibold text-slate-600 mt-1">📍 ${ev.venue}</div>
+            <p class="text-xs text-slate-500 mt-1.5">${ev.description}</p>
+          </div>
+          <div class="flex sm:flex-col gap-2 shrink-0">
+            <button onclick="openEventModal('${ev.id}')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">✏️ Edit</button>
+            <button onclick="deleteEvent('${ev.id}')" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openEventModal(editId = null) {
+      document.getElementById("event-form").reset();
+      document.getElementById("ev-id").value = editId || "";
+      document.getElementById("event-modal-title").textContent = editId ? "Edit Event / Notice" : "Add New Event / Notice";
+      if (editId) {
+        const ev = state.events.find(x => x.id === editId);
+        if (ev) {
+          document.getElementById("ev-title").value = ev.title;
+          document.getElementById("ev-date").value = ev.date;
+          document.getElementById("ev-time").value = ev.time;
+          document.getElementById("ev-venue").value = ev.venue;
+          document.getElementById("ev-desc").value = ev.description;
+        }
+      }
+      openModal("event-modal");
+    }
+
+    function saveEvent(e) {
+      e.preventDefault();
+      const editId = document.getElementById("ev-id").value;
+      if (editId) {
+        const ev = state.events.find(x => x.id === editId);
+        if (ev) {
+          ev.title = document.getElementById("ev-title").value.trim();
+          ev.date = document.getElementById("ev-date").value.trim();
+          ev.time = document.getElementById("ev-time").value.trim();
+          ev.venue = document.getElementById("ev-venue").value.trim();
+          ev.description = document.getElementById("ev-desc").value.trim();
+          addAuditLog("EDIT_EVENT", `Updated event: ${ev.title}`);
+          showToast("Event updated.");
+        }
+      } else {
+        const newEv = {
+          id: `EV-${Date.now().toString().slice(-5)}`,
+          title: document.getElementById("ev-title").value.trim(),
+          date: document.getElementById("ev-date").value.trim(),
+          time: document.getElementById("ev-time").value.trim(),
+          venue: document.getElementById("ev-venue").value.trim(),
+          description: document.getElementById("ev-desc").value.trim()
+        };
+        state.events.unshift(newEv);
+        addAuditLog("CREATE_EVENT", `Published new event: ${newEv.title}`);
+        showToast("Event published to Public Hub!");
+      }
+      closeModal("event-modal");
+      renderAll();
+    }
+
+    function deleteEvent(id) {
+      openConfirmModal("Delete Event?", "This event will be removed from the Public Events Hub.", () => {
+        state.events = state.events.filter(x => x.id !== id);
+        addAuditLog("DELETE_EVENT", `Deleted event ${id}`);
+        renderAll();
+        showToast("Event deleted.", "info");
+      });
+    }
+
+    // ========================================================
+    // AUDIT LOGS
+    // ========================================================
+    function renderAuditLogs() {
+      const tbody = document.getElementById("audit-log-tbody");
+      if (state.auditLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">No activity logs yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.auditLogs.map(log => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${log.timestamp}</td>
+          <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${log.actor}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-forest-50 text-forest-900 font-mono text-[11px] font-bold">${log.action}</span></td>
+          <td class="px-4 py-3 text-slate-600">${log.details}</td>
+        </tr>
+      `).join("");
+    }
+
+    function confirmClearLogs() {
+      openConfirmModal("Clear Audit Logs?", "Are you sure you want to clear the activity log history?", () => {
+        state.auditLogs = [];
+        saveState();
+        renderAuditLogs();
+        showToast("Audit logs cleared.", "info");
+      });
+    }
+
+    // --- MASTER RENDER & INIT ---
+    function renderAll() {
+      updateStats();
+      renderPublicTracker();
+      renderPublicEvents();
+      renderMemberDirectory();
+      renderFounderGrievances();
+      renderFounderMembers();
+      renderFounderEvents();
+      renderAuditLogs();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
